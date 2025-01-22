@@ -4,6 +4,11 @@
 
 {% block page_title %}Productos{% endblock %}
 
+{% block head %}
+<!-- Añadir Chart.js en el head -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
 {% block content %}
 <div class="card">
     <div class="card-header">
@@ -35,15 +40,15 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    var productos = JSON.parse('{{ data.productos_vendidos|tojson|safe }}');
     var ctx = document.getElementById('productosChart').getContext('2d');
-    var data = JSON.parse('{{ data.productos_vendidos|tojson|escapejs }}');
     
     new Chart(ctx, {
         type: 'pie',
         data: {
-            labels: data.map(item => item.nombre),
+            labels: productos.map(function(item) { return item.nombre; }),
             datasets: [{
-                data: data.map(item => item.cantidad),
+                data: productos.map(function(item) { return item.cantidad; }),
                 backgroundColor: [
                     '#2563eb',
                     '#10b981',
@@ -54,6 +59,7 @@ document.addEventListener('DOMContentLoaded', function() {
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
             plugins: {
                 legend: {
                     position: 'top',
@@ -67,4 +73,13 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+
+    
+<style>
+.chart-container {
+    height: 400px;
+    width: 100%;
+    margin-top: 2rem;
+}
+</style>
 {% endblock %}

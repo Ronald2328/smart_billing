@@ -1,12 +1,19 @@
 from flask import render_template, request, redirect, url_for, flash, session
+from functools import wraps
+from werkzeug.security import generate_password_hash, check_password_hash
+import os
 from app import app
 
-# Usuario de prueba
+# Configuración de seguridad
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'generate-a-secure-key-here')
+app.config['PERMANENT_SESSION_LIFETIME'] = 1800  # 30 minutos
+
+# Usuario de prueba con contraseña hasheada
 USERS = {
-    'admin': 'admin123'
+    'admin': generate_password_hash('admin123')
 }
 
-# Datos de ejemplo para el dashboard
+# Datos de ejemplo para el dashboard (manteniendo los datos originales)
 SAMPLE_DATA = {
     'ventas_mensuales': [
         {'mes': 'Ene', 'ventas': 4000, 'ventasAnteriores': 3000},
@@ -55,6 +62,15 @@ SAMPLE_DATA = {
     }
 }
 
+# Decorador para proteger rutas
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'username' not in session:
+            return redirect(url_for('login'))
+        return f(*args, **kwargs)
+    return decorated_function
+
 @app.route('/')
 def index():
     if 'username' in session:
@@ -64,52 +80,59 @@ def index():
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        username = request.form['username']
-        password = request.form['password']
+        username = request.form.get('username')
+        password = request.form.get('password')
         
-        if username in USERS and USERS[username] == password:
+        if username in USERS and check_password_hash(USERS[username], password):
             session['username'] = username
+            session.permanent = True
             return redirect(url_for('dashboard'))
         flash('Usuario o contraseña incorrectos')
     return render_template('login.html')
 
 @app.route('/logout')
 def logout():
-    session.pop('username', None)
+    session.clear()
+    flash('Has cerrado sesión exitosamente')
     return redirect(url_for('login'))
 
 @app.route('/dashboard')
+@login_required
 def dashboard():
-    if 'username' not in session:
-        return redirect(url_for('login'))
     return render_template('dashboard.html', 
                          username=session['username'],
                          data=SAMPLE_DATA,
                          active_page='dashboard')
 
 @app.route('/ventas')
+@login_required
 def ventas():
-    if 'username' not in session:
-        return redirect(url_for('login'))
     return render_template('ventas.html', 
                          username=session['username'],
                          data=SAMPLE_DATA,
                          active_page='ventas')
 
 @app.route('/productos')
+@login_required
 def productos():
-    if 'username' not in session:
-        return redirect(url_for('login'))
     return render_template('productos.html', 
                          username=session['username'],
                          data=SAMPLE_DATA,
                          active_page='productos')
 
 @app.route('/clientes')
+@login_required
 def clientes():
-    if 'username' not in session:
-        return redirect(url_for('login'))
     return render_template('clientes.html', 
                          username=session['username'],
                          data=SAMPLE_DATA,
                          active_page='clientes')
+
+# Manejador de errores
+@app.errorhandler(404)
+def page_not_found(e):
+    return render_template('404.html'), 404
+
+@app.errorhandler(500)
+def internal_server_error(e):
+    return render_template('500.html'), 500
