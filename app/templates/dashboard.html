@@ -47,11 +47,13 @@
         <canvas id="ventasChart"></canvas>
     </div>
 </div>
+{% endblock %}
 
+{% block page_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     var ctx = document.getElementById('ventasChart').getContext('2d');
-    var data = JSON.parse('{{ data.ventas_mensuales|tojson|escapejs }}');
+    var data = JSON.parse('{{ data.ventas_mensuales|tojson|safe }}');
 
     new Chart(ctx, {
         type: 'line',

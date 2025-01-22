@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% block body_class %}dashboard-page{% endblock %}
+
 {% block fullcontent %}
 <div class="app-container">
     <!-- Sidebar -->
@@ -15,7 +17,7 @@
                     <rect x="14" y="14" width="7" height="7"></rect>
                     <rect x="3" y="14" width="7" height="7"></rect>
                 </svg>
-                Dashboard
+                <span>Dashboard</span>
             </a>
             <a href="{{ url_for('ventas') }}" class="nav-item {% if active_page == 'ventas' %}active{% endif %}">
                 <svg xmlns="http://www.w3.org/2000/svg" class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -23,7 +25,7 @@
                     <line x1="18" y1="20" x2="18" y2="4"></line>
                     <line x1="6" y1="20" x2="6" y2="16"></line>
                 </svg>
-                Ventas
+                <span>Ventas</span>
             </a>
             <a href="{{ url_for('productos') }}" class="nav-item {% if active_page == 'productos' %}active{% endif %}">
                 <svg xmlns="http://www.w3.org/2000/svg" class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -53,18 +55,20 @@
     <div class="main-content">
         <div class="top-bar">
             <div class="page-title">
-                <h1>Dashboard de Ventas</h1>
+                <h1>{% block page_title %}{% endblock %}</h1>
             </div>
             <div class="user-info">
-                Bienvenido, {{ username }}
+                Bienvenido, {{ session.username if session.username else 'Usuario' }}
             </div>
         </div>
         <div class="content-area">
-            <canvas id="ventasChart" width="400" height="200"></canvas>
+            {% block content %}{% endblock %}
         </div>
     </div>
 </div>
+{% endblock %}
 
-<!-- Cargar Chart.js -->
+{% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% block page_js %}{% endblock %}
 {% endblock %}
