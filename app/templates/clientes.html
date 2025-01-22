@@ -1,0 +1,170 @@
+{% extends "layout.html" %}
+
+{% block title %}Clientes{% endblock %}
+
+{% block page_title %}Clientes{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Total de Clientes</h3>
+        </div>
+        <div class="card-value">{{ data.clientes.total }}</div>
+        <div class="card-subtitle">Base actual de clientes</div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Nuevos Clientes</h3>
+        </div>
+        <div class="card-value">{{ data.clientes.nuevos_mes }}</div>
+        <div class="card-subtitle">Este mes</div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Tasa de Retención</h3>
+        </div>
+        <div class="card-value">{{ data.clientes.tasa_retencion }}%</div>
+        <div class="card-subtitle">Últimos 30 días</div>
+    </div>
+</div>
+
+<div class="charts-grid">
+    <div class="chart-container">
+        <div class="card-header">
+            <h3 class="card-title">Evolución de Clientes</h3>
+        </div>
+        <canvas id="clientesChart"></canvas>
+    </div>
+
+    <div class="chart-container">
+        <div class="card-header">
+            <h3 class="card-title">Distribución por Tipo</h3>
+        </div>
+        <canvas id="distribucionChart"></canvas>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h3 class="card-title">Últimos Clientes</h3>
+    </div>
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Tipo</th>
+                    <th>Última Compra</th>
+                    <th>Total Compras</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cliente in data.clientes.ultimos_clientes %}
+                <tr>
+                    <td>{{ cliente.id }}</td>
+                    <td>{{ cliente.nombre }}</td>
+                    <td>
+                        <span class="badge {{ 'badge-premium' if cliente.tipo == 'Premium' else 'badge-regular' if cliente.tipo == 'Regular' else 'badge-ocasional' }}">
+                            {{ cliente.tipo }}
+                        </span>
+                    </td>
+                    <td>{{ cliente.ultima_compra }}</td>
+                    <td>${{ "{:,.2f}".format(cliente.total_compras) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Gráfico de evolución de clientes
+    var ctxClientes = document.getElementById('clientesChart').getContext('2d');
+    var datosClientes = JSON.parse('{{ data.clientes.historial_clientes|tojson|escapejs }}');
+    
+    new Chart(ctxClientes, {
+        type: 'line',
+        data: {
+            labels: datosClientes.map(item => item.mes),
+            datasets: [{
+                label: 'Total de Clientes',
+                data: datosClientes.map(item => item.total),
+                borderColor: '#2563eb',
+                tension: 0.4,
+                fill: true,
+                backgroundColor: 'rgba(37, 99, 235, 0.1)'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Gráfico de distribución por tipo
+    var ctxDistribucion = document.getElementById('distribucionChart').getContext('2d');
+    var datosDistribucion = JSON.parse('{{ data.clientes.distribucion_tipo|tojson|escapejs }}');
+    
+    new Chart(ctxDistribucion, {
+        type: 'doughnut',
+        data: {
+            labels: datosDistribucion.map(item => item.tipo),
+            datasets: [{
+                data: datosDistribucion.map(item => item.cantidad),
+                backgroundColor: [
+                    '#2563eb',  // Premium
+                    '#10b981',  // Regular
+                    '#f59e0b'   // Ocasional
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            }
+        }
+    });
+});
+</script>
+
+<style>
+.badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.badge-premium {
+    background-color: rgba(37, 99, 235, 0.1);
+    color: #2563eb;
+}
+
+.badge-regular {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.badge-ocasional {
+    background-color: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+}
+</style>
+{% endblock %}

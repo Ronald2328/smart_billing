@@ -1,0 +1,70 @@
+{% extends "layout.html" %}
+
+{% block title %}Productos{% endblock %}
+
+{% block page_title %}Productos{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Productos Más Vendidos</h3>
+    </div>
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Unidades Vendidas</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for producto in data.productos_vendidos %}
+                <tr>
+                    <td>{{ producto.nombre }}</td>
+                    <td>{{ producto.cantidad }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="chart-container" style="margin-top: 2rem;">
+    <canvas id="productosChart"></canvas>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var ctx = document.getElementById('productosChart').getContext('2d');
+    var data = JSON.parse('{{ data.productos_vendidos|tojson|escapejs }}');
+    
+    new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: data.map(item => item.nombre),
+            datasets: [{
+                data: data.map(item => item.cantidad),
+                backgroundColor: [
+                    '#2563eb',
+                    '#10b981',
+                    '#f59e0b',
+                    '#ef4444'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                title: {
+                    display: true,
+                    text: 'Distribución de Ventas por Producto'
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

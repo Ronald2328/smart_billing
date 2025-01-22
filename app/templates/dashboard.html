@@ -1,0 +1,93 @@
+{% extends "layout.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Ventas Totales</h3>
+        </div>
+        <div class="card-value">${{ "{:,.2f}".format(data.metricas.ventas_totales) }}</div>
+        <div class="card-subtitle">+20.1% del mes anterior</div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Nuevos Clientes</h3>
+        </div>
+        <div class="card-value">{{ data.metricas.nuevos_clientes }}</div>
+        <div class="card-subtitle">+180 esta semana</div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Productos Vendidos</h3>
+        </div>
+        <div class="card-value">{{ data.metricas.productos_vendidos }}</div>
+        <div class="card-subtitle">+19% del mes anterior</div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Satisfacción</h3>
+        </div>
+        <div class="card-value">{{ data.metricas.satisfaccion }}/5.0</div>
+        <div class="card-subtitle">+0.3 puntos</div>
+    </div>
+</div>
+
+<div class="charts-grid">
+    <div class="chart-container">
+        <div class="card-header">
+            <h3 class="card-title">Ventas Mensuales</h3>
+        </div>
+        <canvas id="ventasChart"></canvas>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var ctx = document.getElementById('ventasChart').getContext('2d');
+    var data = JSON.parse('{{ data.ventas_mensuales|tojson|escapejs }}');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.map(item => item.mes),
+            datasets: [{
+                label: 'Ventas Actuales',
+                data: data.map(item => item.ventas),
+                borderColor: '#2563eb',
+                tension: 0.4,
+                fill: false
+            }, {
+                label: 'Ventas Mes Anterior',
+                data: data.map(item => item.ventasAnteriores),
+                borderColor: '#10b981',
+                tension: 0.4,
+                fill: false
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                title: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
