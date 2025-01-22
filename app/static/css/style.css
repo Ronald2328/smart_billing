@@ -97,12 +97,18 @@ body.login-page {
 }
 
 .alert {
-    background: rgba(255, 255, 255, 0.2);
-    color: white;
+    background: rgba(255, 255, 255, 0.8);  /* Fondo más visible */
+    color: black;  /* Texto en color negro para que sea más legible */
     padding: 15px;
     border-radius: 10px;
-    margin-bottom: 20px;
-    text-align: center;
+    text-align: center;  /* Centrar el texto */
+    position: fixed;
+    top: 20px;  /* Espacio desde la parte superior */
+    left: 50%;  /* Centrar la alerta horizontalmente */
+    transform: translateX(-50%);  /* Ajustar para que quede completamente centrada */
+    z-index: 9999;  /* Asegurarse de que esté encima de otros elementos */
+    width: 80%;  /* Ancho de la alerta */
+    max-width: 400px;  /* Ancho máximo */
 }
 
 /* Dashboard Layout */
