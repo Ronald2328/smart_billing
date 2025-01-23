@@ -10,7 +10,7 @@ app.config['PERMANENT_SESSION_LIFETIME'] = 1800  # 30 minutos
 
 # Usuario de prueba con contraseña hasheada
 USERS = {
-    'admin': generate_password_hash('admin123')
+    'Novadata': generate_password_hash('12345678')
 }
 
 # Datos de ejemplo para el dashboard (manteniendo los datos originales)
@@ -93,7 +93,6 @@ def login():
 @app.route('/logout')
 def logout():
     session.clear()
-    flash('Has cerrado sesión exitosamente')
     return redirect(url_for('login'))
 
 @app.route('/dashboard')
