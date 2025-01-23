@@ -24,10 +24,10 @@ SAMPLE_DATA = {
         {'mes': 'Jun', 'ventas': 3390, 'ventasAnteriores': 3200}
     ],
     'productos_vendidos': [
-        {'nombre': 'Producto A', 'cantidad': 400},
-        {'nombre': 'Producto B', 'cantidad': 300},
-        {'nombre': 'Producto C', 'cantidad': 300},
-        {'nombre': 'Producto D', 'cantidad': 200}
+        {'nombre': 'Producto A', 'cantidad': 400, 'precio': 50.00},
+        {'nombre': 'Producto B', 'cantidad': 300, 'precio': 75.50},
+        {'nombre': 'Producto C', 'cantidad': 300, 'precio': 35.25},
+        {'nombre': 'Producto D', 'cantidad': 200, 'precio': 120.00}
     ],
     'metricas': {
         'ventas_totales': 45231.89,
