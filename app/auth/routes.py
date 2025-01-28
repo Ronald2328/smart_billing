@@ -1,6 +1,5 @@
 from flask import render_template, request, redirect, url_for, flash, session
 from functools import wraps
-from werkzeug.security import check_password_hash
 from app import app
 from app.company.db_main import DBMain
 from app.company.db_empresa import DBEmpresa

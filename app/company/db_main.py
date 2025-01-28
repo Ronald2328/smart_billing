@@ -20,7 +20,5 @@ class DBMain:
             print(f"Error al conectar con la base de datos: {err}")
             return {}
         finally:
-            if cursor:
-                cursor.close()
-            if conn and conn.is_connected():
-                conn.close()
+            cursor.close()
+            conn.close()
