@@ -49,8 +49,6 @@
 ├── /instance                     # Archivos de instancia (configuraciones locales, BD de desarrollo)
 │   └── database.db               # Base de datos SQLite de desarrollo
 │
-├── /migrations                   # Migraciones de la base de datos (Alembic)
-│
 ├── /tests                        # Pruebas unitarias y de integración
 │   ├── __init__.py
 │   ├── test_auth.py
@@ -59,4 +57,6 @@
 │
 ├── requirements.txt              # Dependencias del proyecto
 ├── run.py                        # Punto de entrada para ejecutar la aplicación
+├── requirements.txt              # Dependencias del proyecto
+├── Dockerfile                    # Archivo Dockerfile para trabajar con GCP
 └── README.md                     # Documentación del proyecto

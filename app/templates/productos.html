@@ -4,82 +4,32 @@
 
 {% block page_title %}Productos{% endblock %}
 
-{% block head %}
-<!-- Añadir Chart.js en el head -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-{% endblock %}
-
 {% block content %}
 <div class="card">
     <div class="card-header">
-        <h3 class="card-title">Productos Más Vendidos</h3>
+        <h3 class="card-title">Inventario</h3>
     </div>
     <div class="table-container">
         <table class="data-table">
             <thead>
                 <tr>
+                    <th>ID</th>
                     <th>Producto</th>
-                    <th>Unidades Vendidas</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
                 </tr>
             </thead>
             <tbody>
-                {% for producto in data.productos_vendidos %}
+                {% for producto in data.productos %}
                 <tr>
+                    <td>{{ producto.id }}</td>
                     <td>{{ producto.nombre }}</td>
-                    <td>{{ producto.cantidad }}</td>
+                    <td>{{ producto.precio }}</td>
+                    <td>{{ producto.stock }}</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
-
-<div class="chart-container" style="margin-top: 2rem;">
-    <canvas id="productosChart"></canvas>
-</div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    var productos = JSON.parse('{{ data.productos_vendidos|tojson|safe }}');
-    var ctx = document.getElementById('productosChart').getContext('2d');
-    
-    new Chart(ctx, {
-        type: 'pie',
-        data: {
-            labels: productos.map(function(item) { return item.nombre; }),
-            datasets: [{
-                data: productos.map(function(item) { return item.cantidad; }),
-                backgroundColor: [
-                    '#2563eb',
-                    '#10b981',
-                    '#f59e0b',
-                    '#ef4444'
-                ]
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'top',
-                },
-                title: {
-                    display: true,
-                    text: 'Distribución de Ventas por Producto'
-                }
-            }
-        }
-    });
-});
-</script>
-
-    
-<style>
-.chart-container {
-    height: 400px;
-    width: 100%;
-    margin-top: 2rem;
-}
-</style>
 {% endblock %}
