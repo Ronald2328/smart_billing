@@ -1,10 +1,10 @@
 # Usa una imagen base de Python
 FROM python:3.12.3-slim
 
-# Instalar dependencias del sistema necesarias para mysqlclient
+# Instalar dependencias necesarias para mysqlclient
 RUN apt-get update && apt-get install -y \
     pkg-config \
-    libmysqlclient-dev \
+    libmariadb-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # Establece el directorio de trabajo dentro del contenedor
