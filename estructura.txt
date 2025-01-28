@@ -1,0 +1,62 @@
+/facturacion
+│
+├── /app
+│   ├── /auth                     # Lógica de autenticación y usuarios
+│   │   ├── __init__.py
+│   │   ├── routes.py             # Rutas de autenticación (login, registro, etc.)
+│   │   └── models.py             # Modelos de usuarios y roles
+│   │
+│   ├── /core                     # Lógica central del negocio
+│   │   ├── __init__.py
+│   │   ├── models.py             # Modelos centrales (productos, facturas, clientes, etc.)
+│   │   ├── services.py           # Servicios de negocio (generación de facturas, etc.)
+│   │   └── utils.py              # Funciones útiles (ej: generación de PDFs)
+│   │
+│   ├── /chatbot                  # Lógica del chatbot
+│   │   ├── __init__.py
+│   │   ├── routes.py             # Rutas del chatbot
+│   │   ├── models.py             # Modelos relacionados con el chatbot (ej: preguntas frecuentes)
+│   │   └── services.py           # Lógica del chatbot (ej: NLP, respuestas automáticas)
+│   │
+│   ├── /company                  # Gestión de empresas y bases de datos
+│   │   ├── __init__.py
+│   │   ├── routes.py             # Rutas para gestión de empresas
+│   │   ├── models.py             # Modelos de empresas y configuración de BD
+│   │   └── services.py           # Servicios para crear/administrar bases de datos por empresa
+│   │
+│   ├── /static                   # Archivos estáticos (CSS, JS, imágenes)
+│   │   ├── /css
+│   │   ├── /js
+│   │   └── /images
+│   │
+│   ├── /templates                # Plantillas HTML
+│   │   ├── base.html
+│   │   ├── layout.html
+│   │   ├── login.html
+│   │   ├── dashboard.html
+│   │   ├── facturas.html
+│   │   ├── productos.html
+│   │   ├── clientes.html
+│   │   ├── chatbot.html
+│   │   ├── 404.html
+│   │   └── 500.html
+│   │
+│   ├── __init__.py               # Inicialización de la aplicación Flask
+│   ├── config.py                 # Configuración de la aplicación
+│   ├── extensions.py             # Extensiones de Flask (SQLAlchemy, LoginManager, etc.)
+│   └── routes.py                 # Rutas principales (redirecciones, errores, etc.)
+│
+├── /instance                     # Archivos de instancia (configuraciones locales, BD de desarrollo)
+│   └── database.db               # Base de datos SQLite de desarrollo
+│
+├── /migrations                   # Migraciones de la base de datos (Alembic)
+│
+├── /tests                        # Pruebas unitarias y de integración
+│   ├── __init__.py
+│   ├── test_auth.py
+│   ├── test_core.py
+│   └── test_chatbot.py
+│
+├── requirements.txt              # Dependencias del proyecto
+├── run.py                        # Punto de entrada para ejecutar la aplicación
+└── README.md                     # Documentación del proyecto
