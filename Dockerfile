@@ -1,7 +1,7 @@
 # Usa una imagen base de Python
 FROM python:3.12.3-slim
 
-# Instalar dependencias necesarias para mysqlclient y gcc
+# Instalar dependencias necesarias para mysqlclient
 RUN apt-get update && apt-get install -y \
     pkg-config \
     libmariadb-dev \
