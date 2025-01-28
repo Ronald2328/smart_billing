@@ -1,6 +1,9 @@
 # Usa una imagen base de Python
 FROM python:3.12.3-slim
 
+# Actualiza pip a la versión más reciente
+RUN pip install --upgrade pip
+
 # Establece el directorio de trabajo dentro del contenedor
 WORKDIR /app
 
