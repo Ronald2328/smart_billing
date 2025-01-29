@@ -136,7 +136,10 @@ class DBEmpresa:
             self.connector.close()
     
     def __del__(self):
-        self.close()
+        try:
+            self.close()
+        except:
+            pass 
 
 if __name__ == "__main__":
     db = DBEmpresa(1)
