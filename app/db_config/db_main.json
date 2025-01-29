@@ -1,6 +1,5 @@
 {
-    "host": "34.173.4.99",
-    "port": 3306,
+    "instance_connection_name": "facturacion-449216:us-central1:novadata-main-01",
     "user": "root",
     "password": "<X(>@,T#(T<uoDzC",
     "database": "novadata_user"

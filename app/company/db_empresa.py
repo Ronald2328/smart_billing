@@ -1,129 +1,145 @@
-import mysql.connector
 import json
 import os
+from google.cloud.sql.connector import Connector
+import sqlalchemy
+import pymysql
+from typing import Optional, Dict, Any, List
+import decimal
 
 class DBEmpresa:
-    def __init__(self, id_empresa):
-        self.config_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'db_config', f'db_empresa_{id_empresa}.json'))
-        if os.path.exists(self.config_path):
-            with open(self.config_path, "r") as file:
-                self.config = json.load(file)
-        else:
-            raise FileNotFoundError(f"El archivo de configuración de la empresa {id_empresa} no existe.")
-
-    def get_connection(self):
+    def __init__(self, id_empresa: int):
         try:
-            conn = mysql.connector.connect(**self.config)
+            # Cargar configuración desde archivo JSON
+            config_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'db_config', f'db_empresa_{id_empresa}.json'))
+            
+            if not os.path.exists(config_path):
+                raise FileNotFoundError(f"Configuration file not found at: {config_path}")
+            
+            with open(config_path, "r") as file:
+                self.config = json.load(file)
+            
+            required_fields = ['instance_connection_name', 'user', 'password', 'database']
+            missing_fields = [field for field in required_fields if not self.config.get(field)]
+            
+            if missing_fields:
+                raise ValueError(f"Missing required configuration fields: {', '.join(missing_fields)}")
+            
+            self.instance_connection_name = self.config['instance_connection_name']
+            self.db_user = self.config['user']
+            self.db_pass = self.config['password']
+            self.db_name = self.config['database'].replace('[id]', str(id_empresa))
+            
+            self.connector = Connector()
+            self.pool = self.create_pool()
+            self.id_empresa = id_empresa
+        
+        except Exception as e:
+            print(f"Error initializing database connection: {e}")
+            raise
+
+    def getconn(self) -> pymysql.connections.Connection:
+        try:
+            conn: pymysql.connections.Connection = self.connector.connect(
+                self.instance_connection_name,
+                "pymysql",
+                user=self.db_user,
+                password=self.db_pass,
+                db=self.db_name
+            )
             return conn
-        except mysql.connector.Error as err:
-            print(f"Error al conectar con la base de datos de la empresa: {err}")
-            return None
+        except Exception as e:
+            print(f"Error creating connection: {e}")
+            raise
 
-    def execute_query(self, query, params=None):
-        conn = self.get_connection()
-        if conn:
-            try:
-                cursor = conn.cursor(dictionary=True)
-                cursor.execute(query, params or ())
-                results = cursor.fetchall()
-                cursor.close()
-                return results
-            except mysql.connector.Error as err:
-                print(f"Error al ejecutar la consulta: {err}")
-                return None
-            finally:
-                if conn.is_connected():
-                    conn.close()
-        return None
+    def create_pool(self) -> sqlalchemy.engine.Engine:
+        return sqlalchemy.create_engine(
+            "mysql+pymysql://",
+            creator=self.getconn,
+            pool_size=5,
+            max_overflow=2,
+            pool_timeout=30,
+            pool_recycle=1800
+        )
+    
+    def execute_query(self, query: str, params: Optional[Dict[str, Any]] = None) -> sqlalchemy.engine.Result:
+        try:
+            with self.pool.connect() as conn:
+                result = conn.execute(sqlalchemy.text(query), params or {})
+                conn.commit()
+                return result
+        except Exception as e:
+            print(f"Error executing query: {e}")
+            raise
 
-    def get_ventas_mensuales(self):
+    def convert_decimal_to_float(self, row: Dict[str, Any]) -> Dict[str, Any]:
+        return {key: float(value) if isinstance(value, (int, float, decimal.Decimal)) else value for key, value in row.items()}
+
+    def get_ventas_mensuales(self) -> List[Dict[str, Any]]:
         query = """
-        SELECT mes, ventas, ventas_anteriores
+        SELECT mes, ventas, ventas_anteriores as ventasAnteriores
         FROM ventas_mensuales
         ORDER BY mes
         """
-        ventas_mensuales = self.execute_query(query)
-        if ventas_mensuales:
-            return [
-                {
-                    'mes': row['mes'],
-                    'ventas': row['ventas'],
-                    'ventasAnteriores': row['ventas_anteriores']
-                }
-                for row in ventas_mensuales
-            ]
-        return []
-
-    def get_metricas(self):
+        try:
+            result = self.execute_query(query)
+            return [self.convert_decimal_to_float(dict(row._mapping)) for row in result]
+        except Exception as e:
+            print(f"Error retrieving monthly sales: {e}")
+            return []
+    
+    def get_metricas(self) -> Dict[str, Any]:
         query = """
         SELECT ventas_totales, nuevos_clientes, productos_vendidos, satisfaccion
         FROM metricas
         LIMIT 1
         """
-        metricas = self.execute_query(query)
-        if metricas:
-            return {
-                'ventas_totales': metricas[0]['ventas_totales'],
-                'nuevos_clientes': metricas[0]['nuevos_clientes'],
-                'productos_vendidos': metricas[0]['productos_vendidos'],
-                'satisfaccion': metricas[0]['satisfaccion']
-            }
-        return {}
-    
-    def get_productos(self):
-        query = """
-        SELECT *
-        FROM productos
-        """
-        productos = self.execute_query(query)
-        if productos:
-            return [
-                {
-                    'id': row['id_producto'],
-                    'nombre': row['nombre_producto'],
-                    'precio': row['precio_venta'],
-                    'stock': row['total_unidades']
-                }
-                for row in productos
-            ]
-        return{}
-    
-    def get_ventas_data(self):
-        ventas_mensuales = self.get_ventas_mensuales()
-        # Convertir los valores Decimal a float
-        for item in ventas_mensuales:
-            item['ventas'] = float(item['ventas'])
-            item['ventasAnteriores'] = float(item['ventasAnteriores'])
+        try:
+            result = self.execute_query(query)
+            row = result.fetchone()
+            return self.convert_decimal_to_float(dict(row._mapping)) if row else {}
+        except Exception as e:
+            print(f"Error retrieving metrics: {e}")
+            return {}
 
+    def get_productos(self) -> List[Dict[str, Any]]:
+        query = "SELECT * FROM productos"
+        try:
+            result = self.execute_query(query)
+            return [self.convert_decimal_to_float(dict(row._mapping)) for row in result]
+        except Exception as e:
+            print(f"Error retrieving products: {e}")
+            return []
+
+    def get_ventas_data(self) -> Dict[str, Any]:
+        ventas_mensuales = self.get_ventas_mensuales()
         return {
             'ventas_mensuales': ventas_mensuales
         }
 
-    def get_dashboard_data(self):
-        # Función que obtiene tanto las ventas mensuales como las métricas
-        ventas_mensuales = self.get_ventas_mensuales()
-        metricas = self.get_metricas()
-
-        # Convertir los valores Decimal a float
-        for item in ventas_mensuales:
-            item['ventas'] = float(item['ventas'])
-            item['ventasAnteriores'] = float(item['ventasAnteriores'])
-
-        metricas['ventas_totales'] = float(metricas['ventas_totales'])
-        metricas['satisfaccion'] = float(metricas['satisfaccion'])
-
+    def get_dashboard_data(self) -> Dict[str, Any]:
         return {
-            'ventas_mensuales': ventas_mensuales,
-            'metricas': metricas
+            'ventas_mensuales': self.get_ventas_mensuales(),
+            'metricas': self.get_metricas()
         }
 
-    def get_productos_data(self):
+    def get_productos_data(self) -> Dict[str, Any]:
         productos = self.get_productos()
-
-        # Convertir los valores Decimal a float
-        for item in productos:
-            item['precio'] = float(item['precio'])
-        
         return {
             'productos': productos
         }
+    
+    def close(self):
+        """Cierra explícitamente las conexiones"""
+        if hasattr(self, 'pool'):
+            self.pool.dispose()
+        if hasattr(self, 'connector'):
+            self.connector.close()
+    
+    def __del__(self):
+        self.close()
+
+if __name__ == "__main__":
+    db = DBEmpresa(1)
+    print(db.get_dashboard_data())
+    print(db.get_productos_data())
+    db.close()

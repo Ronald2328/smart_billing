@@ -22,10 +22,10 @@
             <tbody>
                 {% for producto in data.productos %}
                 <tr>
-                    <td>{{ producto.id }}</td>
-                    <td>{{ producto.nombre }}</td>
-                    <td>{{ producto.precio }}</td>
-                    <td>{{ producto.stock }}</td>
+                    <td>{{ producto.id_producto }}</td>
+                    <td>{{ producto.nombre_producto }}</td>
+                    <td>{{ producto.precio_venta }}</td>
+                    <td>{{ producto.total_unidades }}</td>
                 </tr>
                 {% endfor %}
             </tbody>
