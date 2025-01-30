@@ -9,10 +9,6 @@ import os
 # Agrega esta línea para la clave secreta
 app.secret_key = 'novadatapiura2025'
 
-# Obtener usuarios de la base de datos
-db = DBMain()
-USERS = db.get_users()
-
 # Decorador para proteger rutas
 def login_required(f):
     @wraps(f)
@@ -33,6 +29,11 @@ def login():
     if request.method == 'POST':
         username = request.form.get('username')
         password = request.form.get('password')
+
+        # Obtener usuarios de la base de datos
+        db = DBMain()
+        USERS = db.get_users()
+
         if username in USERS:
             user = USERS[username]
             if user['password'] == password:
@@ -40,7 +41,6 @@ def login():
                 session['id_empresa'] = user['id_empresa']  # Guardamos el id_empresa en la sesión
                 session.permanent = True
                 
-
                 # Cargar el archivo JSON de la empresa correspondiente
                 empresa_id = user['id_empresa']
                 empresa_file = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'db_config', f'db_empresa_{empresa_id}.json'))
