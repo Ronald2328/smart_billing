@@ -1,15 +1,11 @@
 from flask import render_template, request, redirect, url_for, flash, session
 from functools import wraps
 from app import app
-from app.company.db_main import DBMain
 from app.company.db_empresa import DBEmpresa
-import json
-import os
+from .auth_handler import AuthHandler
 
-# Agrega esta línea para la clave secreta
 app.secret_key = 'novadatapiura2025'
 
-# Decorador para proteger rutas
 def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
@@ -30,31 +26,9 @@ def login():
         username = request.form.get('username')
         password = request.form.get('password')
 
-        # Obtener usuarios de la base de datos
-        db = DBMain()
-        USERS = db.get_users()
-
-        if username in USERS:
-            user = USERS[username]
-            if user['password'] == password:
-                session['username'] = username
-                session['id_empresa'] = user['id_empresa']  # Guardamos el id_empresa en la sesión
-                session.permanent = True
-                
-                # Cargar el archivo JSON de la empresa correspondiente
-                empresa_id = user['id_empresa']
-                empresa_file = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'db_config', f'db_empresa_{empresa_id}.json'))
-                if os.path.exists(empresa_file):
-                    with open(empresa_file, 'r') as file:
-                        empresa_data = json.load(file)
-                        session['empresa_data'] = empresa_data  # Guardamos los datos de la empresa en la sesión
-                else:
-                    flash('No se encontró la información de la empresa.')
-                    return redirect(url_for('login'))
-
-                return redirect(url_for('dashboard'))
-        
-        flash('Usuario o contraseña incorrectos')
+        if AuthHandler.authenticate_user(username, password):
+            return redirect(url_for('dashboard'))
+            
     return render_template('login.html')
 
 @app.route('/logout')
@@ -109,6 +83,78 @@ def clientes():
                          username=session['username'],
                          data=data,
                          active_page='clientes')
+
+@app.route('/facturas', methods=['GET', 'POST'])
+@login_required
+def facturas():
+   id_empresa = session.get('id_empresa')
+   empresa_db = DBEmpresa(id_empresa)
+
+   if request.method == 'POST':
+       datos_factura = request.get_json()
+       # Lógica pendiente
+       pass
+
+   # GET request
+   data = None
+   return render_template('facturas.html', 
+                        username=session['username'],
+                        data=data,
+                        active_page='facturas')
+
+@app.route('/boletas', methods=['GET', 'POST']) 
+@login_required
+def boletas():
+   id_empresa = session.get('id_empresa')
+   empresa_db = DBEmpresa(id_empresa)
+
+   if request.method == 'POST':
+       datos_boleta = request.get_json()
+       # Lógica pendiente
+       pass
+
+   # GET request
+   data = None
+   return render_template('boletas.html',
+                        username=session['username'],
+                        data=data,
+                        active_page='boletas')
+
+@app.route('/chatbot', methods=['GET', 'POST'])
+@login_required
+def chatbot():
+   id_empresa = session.get('id_empresa')
+   empresa_db = DBEmpresa(id_empresa)
+
+   if request.method == 'POST':
+       mensaje = request.get_json()
+       # Lógica pendiente
+       pass
+
+   # GET request
+   data = None
+   return render_template('chatbot.html',
+                        username=session['username'],
+                        data=data,
+                        active_page='chatbot')
+
+@app.route('/configuracion', methods=['GET', 'POST'])
+@login_required
+def configuracion():
+   id_empresa = session.get('id_empresa')
+   empresa_db = DBEmpresa(id_empresa)
+
+   if request.method == 'POST':
+       config_data = request.get_json()
+       # Lógica pendiente
+       pass
+
+   # GET request
+   data = None
+   return render_template('configuracion.html',
+                        username=session['username'],
+                        data=data,
+                        active_page='configuracion')
 
 # Manejador de errores
 @app.errorhandler(404)

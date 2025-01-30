@@ -8,7 +8,6 @@ from typing import Optional, Dict, List, Any
 class DBMain:
     def __init__(self):
         try:
-            # Load configuration
             config_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'db_config', 'db_main.json'))
             
             if not os.path.exists(config_path):
@@ -69,24 +68,22 @@ class DBMain:
             print(f"Error executing query: {e}")
             raise
 
-    def get_users(self) -> Dict[str, Dict[str, Any]]:
+    def get_user(self, username: str) -> Optional[Dict[str, Any]]:
         try:
             result = self.execute_query(
-                "SELECT nombre_usuario, contraseña, id_empresa FROM usuarios"
+                "SELECT nombre_usuario, contraseña, id_empresa FROM usuarios WHERE nombre_usuario = :username",
+                {"username": username}
             )
-            return {
-                row.nombre_usuario: {
-                    'password': row.contraseña,
-                    'id_empresa': row.id_empresa
-                }
-                for row in result
-            }
+            row = result.fetchone()
+            
+            if row:
+                return {"username": row.nombre_usuario, "password": row.contraseña, "id_empresa": row.id_empresa}
+            return None
         except Exception as e:
-            print(f"Error retrieving users: {e}")
-            return {}
+            print(f"Error retrieving user: {e}")
+            return None
 
     def close(self):
-        """Método explícito para cerrar las conexiones"""
         if hasattr(self, 'pool'):
             self.pool.dispose()
         if hasattr(self, 'connector'):
@@ -96,4 +93,4 @@ class DBMain:
         try:
             self.close()
         except:
-            pass 
+            pass
