@@ -385,3 +385,49 @@ body.login-page {
     border: 1px solid rgba(255, 99, 71, 0.3);
     margin: 1rem 2rem;
 }
+
+/* configuracion estilos */
+.config-form {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+.form-row {
+    margin-bottom: 1.5rem;
+}
+
+.password-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.btn-icon {
+    position: absolute;
+    right: 0.75rem;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.eye-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: #666;
+}
+
+.form-hint {
+    display: block;
+    font-size: 0.875rem;
+    color: #666;
+    margin-top: 0.25rem;
+}
+
+.form-actions {
+    margin-top: 2rem;
+    text-align: right;
+}

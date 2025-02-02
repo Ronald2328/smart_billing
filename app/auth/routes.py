@@ -1,8 +1,8 @@
-from flask import render_template, request, redirect, url_for, flash, session
+from flask import jsonify, render_template, request, redirect, url_for, flash, session
 from functools import wraps
 from app import app
 from app.company.db_empresa import DBEmpresa
-from .auth_handler import AuthHandler
+from app.company.db_main import DBMain
 
 app.secret_key = 'novadatapiura2025'
 
@@ -26,8 +26,12 @@ def login():
         username = request.form.get('username')
         password = request.form.get('password')
 
-        if AuthHandler.authenticate_user(username, password):
-            return redirect(url_for('dashboard'))
+        db = DBMain()
+        try:
+            if db.authenticate_user(username, password):
+                return redirect(url_for('dashboard'))
+        finally:
+            db.close()
             
     return render_template('login.html')
 
@@ -141,20 +145,36 @@ def chatbot():
 @app.route('/configuracion', methods=['GET', 'POST'])
 @login_required
 def configuracion():
-   id_empresa = session.get('id_empresa')
-   empresa_db = DBEmpresa(id_empresa)
+    id_usuario = session.get('id_usuario')
+    db = DBMain()
 
-   if request.method == 'POST':
-       config_data = request.get_json()
-       # Lógica pendiente
-       pass
+    try:
+        if request.method == 'POST':
+            config_data = request.get_json()
+            
+            # Actualizar la configuración
+            success, message = db.update_user_config(id_usuario, config_data)
+            
+            return jsonify({
+                'success': success,
+                'message': message
+            })
 
-   # GET request
-   data = None
-   return render_template('configuracion.html',
-                        username=session['username'],
-                        data=data,
-                        active_page='configuracion')
+        # GET request
+        data = db.get_user_config(id_usuario)
+        
+        return render_template('configuracion.html',
+                             username=session['username'],
+                             data=data,
+                             active_page='configuracion')
+
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'message': f'Error en el servidor: {str(e)}'
+        }), 500
+    finally:
+        db.close()
 
 # Manejador de errores
 @app.errorhandler(404)

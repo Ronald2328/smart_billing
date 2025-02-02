@@ -140,9 +140,3 @@ class DBEmpresa:
             self.close()
         except:
             pass 
-
-if __name__ == "__main__":
-    db = DBEmpresa(1)
-    print(db.get_dashboard_data())
-    print(db.get_productos_data())
-    db.close()
