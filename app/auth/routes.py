@@ -81,7 +81,7 @@ def productos():
 def clientes():
     id_empresa = session.get('id_empresa')
     empresa_db = DBEmpresa(id_empresa)
-    data = None
+    data = empresa_db.get_clientes_data()
 
     return render_template('clientes.html', 
                          username=session['username'],

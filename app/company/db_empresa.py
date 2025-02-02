@@ -100,6 +100,14 @@ class DBEmpresa:
         except Exception as e:
             print(f"Error retrieving metrics: {e}")
             return {}
+    
+    def get_clientes(self) -> List[Dict[str, Any]]:
+        query = "SELECT * FROM clientes"
+        try:
+            result = self.execute_query(query)
+            return [self.convert_decimal_to_float(dict(row._mapping)) for row in result]
+        except Exception as e:
+            print(f"Error retrieving clients: {e}")
 
     def get_productos(self) -> List[Dict[str, Any]]:
         query = "SELECT * FROM productos"
@@ -126,6 +134,12 @@ class DBEmpresa:
         productos = self.get_productos()
         return {
             'productos': productos
+        }
+    
+    def get_clientes_data(self) -> Dict[str, Any]:
+        clientes = self.get_clientes()
+        return {
+            'clientes': clientes
         }
     
     def close(self):

@@ -15,8 +15,13 @@
         <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
     {% endif %}
         
-    {% if 'productos' in request.endpoint or 'facturas' in request.endpoint or 'ventas' in request.endpoint %}
+    {% if 'productos' in request.endpoint or 'facturas' in request.endpoint or 'ventas' in request.endpoint or 'clientes' in request.endpoint %}
         <link rel="stylesheet" href="{{ url_for('static', filename='css/tables.css') }}">
+    {% endif %}
+
+    {% if 'clientes' in request.endpoint %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/charts.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/badges.css') }}">
     {% endif %}
         
     {% if 'configuracion' in request.endpoint %}

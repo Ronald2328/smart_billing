@@ -7,43 +7,12 @@
 {% block content %}
 <div class="card">
     <div class="card-header">
-        <h3 class="card-title">Resumen de Clientes</h3>
+        <h3 class="card-title">Listado de Clientes</h3>
     </div>
     <div class="table-container">
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Categoría</th>
-                    <th>Valor</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Total de Clientes</td>
-                    <td>{{ "{:,.0f}".format(data.clientes.total) }}</td>
-                </tr>
-                <tr>
-                    <td>Nuevos Clientes (este mes)</td>
-                    <td>{{ "{:,.0f}".format(data.clientes.nuevos_mes) }}</td>
-                </tr>
-                <tr>
-                    <td>Tasa de Retención (últimos 30 días)</td>
-                    <td>{{ "{:.2f}".format(data.clientes.tasa_retencion) }}%</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<div class="card" style="margin-top: 2rem;">
-    <div class="card-header">
-        <h3 class="card-title">Detalles de Últimos Clientes</h3>
-    </div>
-    <div class="table-container">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>ID</th>
                     <th>Nombre</th>
                     <th>Tipo</th>
                     <th>Última Compra</th>
@@ -51,16 +20,11 @@
                 </tr>
             </thead>
             <tbody>
-                {% for cliente in data.clientes.ultimos_clientes %}
+                {% for cliente in data.clientes %}
                 <tr>
-                    <td>{{ cliente.id }}</td>
                     <td>{{ cliente.nombre }}</td>
-                    <td>
-                        <span class="badge {{ 'badge-premium' if cliente.tipo == 'Premium' else 'badge-regular' if cliente.tipo == 'Regular' else 'badge-ocasional' }}">
-                            {{ cliente.tipo }}
-                        </span>
-                    </td>
-                    <td>{{ cliente.ultima_compra }}</td>
+                    <td><span class="badge badge-{{ cliente.tipo.lower() }}">{{ cliente.tipo }}</span></td>
+                    <td>{{ cliente.ultima_compra.strftime('%Y-%m-%d') }}</td>
                     <td>${{ "{:,.2f}".format(cliente.total_compras) }}</td>
                 </tr>
                 {% endfor %}
@@ -68,4 +32,89 @@
         </table>
     </div>
 </div>
+
+<div class="chart-container">
+    <div class="chart-box">
+        <h3 class="chart-title">Distribución de Compras por Cliente</h3>
+        <canvas id="comprasChart"></canvas>
+    </div>
+    <div class="chart-box">
+        <h3 class="chart-title">Distribución por Tipo de Cliente</h3>
+        <canvas id="tipoClienteChart"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const clientes = JSON.parse('{{ data.clientes|tojson|safe }}');
+    
+    // Preparar datos para los gráficos
+    const nombres = clientes.map(c => c.nombre);
+    const totales = clientes.map(c => c.total_compras);
+    
+    // Calcular totales por tipo
+    const totalesPorTipo = clientes.reduce((acc, c) => {
+        acc[c.tipo] = (acc[c.tipo] || 0) + c.total_compras;
+        return acc;
+    }, {});
+
+    // Gráfico de Compras por Cliente
+    const comprasCtx = document.getElementById('comprasChart').getContext('2d');
+    new Chart(comprasCtx, {
+        type: 'pie',
+        data: {
+            labels: nombres,
+            datasets: [{
+                data: totales,
+                backgroundColor: [
+                    '#FF6384',
+                    '#36A2EB',
+                    '#FFCE56',
+                    '#4BC0C0',
+                    '#9966FF'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true, 
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    display: true
+                }
+            }
+        }
+    });
+
+    // Gráfico de Tipos de Cliente
+    const tipoClienteCtx = document.getElementById('tipoClienteChart').getContext('2d');
+    new Chart(tipoClienteCtx, {
+        type: 'pie',
+        data: {
+            labels: Object.keys(totalesPorTipo),
+            datasets: [{
+                data: Object.values(totalesPorTipo),
+                backgroundColor: [
+                    '#ffd700',
+                    '#4CAF50',
+                    '#2196F3'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true, 
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    display: true
+                }
+            }
+        }
+    });
+});
+</script>
 {% endblock %}

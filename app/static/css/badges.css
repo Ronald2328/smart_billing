@@ -1,0 +1,21 @@
+.badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.badge-premium {
+    background-color: #ffd700;
+    color: #000;
+}
+
+.badge-regular {
+    background-color: #4CAF50;
+    color: white;
+}
+
+.badge-ocasional {
+    background-color: #2196F3;
+    color: white;
+}

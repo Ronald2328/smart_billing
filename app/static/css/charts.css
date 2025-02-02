@@ -1,0 +1,27 @@
+.chart-container {
+    display: flex;
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.chart-box {
+    flex: 1;
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.chart-box canvas {
+    max-height: 350px;
+    width: auto !important;
+}
+
+.chart-title {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    color: #333;
+    text-align: center;
+}
