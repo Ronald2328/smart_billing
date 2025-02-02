@@ -4,7 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{% endblock %} - Sistema de Facturación</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- CSS Base siempre se carga -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+        
+    <!-- CSS específico por sección -->
+    {% if request.endpoint == 'dashboard' %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    {% endif %}
+        
+    {% if 'productos' in request.endpoint or 'facturas' in request.endpoint or 'ventas' in request.endpoint %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/tables.css') }}">
+    {% endif %}
+        
+    {% if 'configuracion' in request.endpoint %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+    {% endif %}
+    
+    <!-- CSS Responsive siempre al final -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+    
     {% block extra_css %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">

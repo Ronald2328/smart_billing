@@ -1,0 +1,9 @@
+:root {
+    --primary-color: #2563eb;
+    --secondary-color: #fc2258;
+    --bg-color: #f0f2f5;
+    --text-color: #333;
+    --sidebar-bg: #1a1c23;
+    --card-bg: #fff;
+    --shadow: 0 4px 6px rgba(0,0,0,0.1);
+}

@@ -1,0 +1,106 @@
+@import url('variables.css');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body.login-page {
+    font-family: 'Arial', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(45deg, #833ab4, #fd1d1d, #405de6);
+    min-height: 100vh;
+}
+
+.login-container {
+    background: rgba(255, 255, 255, 0.374);
+    padding: 40px;
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    width: 100%;
+    max-width: 400px;
+    box-sizing: border-box;
+}
+
+.user-icon {
+    width: 80px;
+    height: 80px;
+    background: rgba(96, 83, 83, 0.136);
+    border: 2px solid rgba(255, 255, 255, 0.853);
+    border-radius: 50%;
+    margin: 0 auto 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.user-icon svg {
+    width: 40px;
+    height: 40px;
+    stroke: rgba(255, 255, 255, 0.8);
+}
+
+.form-group {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 15px;
+    padding-left: 45px;
+    background: rgba(135, 106, 106, 0.334);
+    border: none;
+    border-radius: 25px;
+    color: rgb(0, 0, 0);
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+.form-group input::placeholder {
+    color: rgba(255, 255, 255, 0.829);
+}
+
+.form-group svg {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    stroke: rgba(255, 255, 255, 0.886);
+}
+
+.login-btn {
+    width: 100%;
+    padding: 15px;
+    background: #fc2258;
+    border: none;
+    border-radius: 25px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.login-btn:hover {
+    background: #ff4d7d;
+}
+
+.alert {
+    background: rgba(255, 255, 255, 0.8); 
+    color: black; 
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center; 
+    position: fixed;
+    top: 20px; 
+    left: 50%; 
+    transform: translateX(-50%);  
+    z-index: 9999;  
+    width: 80%; 
+    max-width: 400px; 
+}
