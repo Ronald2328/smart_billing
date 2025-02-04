@@ -3,6 +3,7 @@ from functools import wraps
 from app import app
 from app.company.db_empresa import DBEmpresa
 from app.company.db_main import DBMain
+from app.chatbot.chatbot import ChatProcessor
 
 app.secret_key = 'novadatapiura2025'
 
@@ -127,20 +128,23 @@ def boletas():
 @app.route('/chatbot', methods=['GET', 'POST'])
 @login_required
 def chatbot():
-   id_empresa = session.get('id_empresa')
-   empresa_db = DBEmpresa(id_empresa)
+    # Inicializa la clase ChatProcessor que maneja el procesamiento de mensajes
+    chat_processor = ChatProcessor()
 
-   if request.method == 'POST':
-       mensaje = request.get_json()
-       # Lógica pendiente
-       pass
+    if request.method == 'POST':
+        data = request.get_json()
+        mensaje = data.get('message', '') # Se extrae el mensaje del JSON recibido
 
-   # GET request
-   data = None
-   return render_template('chatbot.html',
-                        username=session['username'],
-                        data=data,
-                        active_page='chatbot')
+        if not mensaje:
+            return jsonify({'error': 'Mensaje vacío'}), 400
+        try:
+            respuesta = chat_processor.process_message(mensaje) # Se procesa el mensaje usando el procesador de chat
+            return jsonify({'response': respuesta})
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+
+    return render_template('chatbot.html', username=session['username'], active_page='chatbot')
+
 
 @app.route('/configuracion', methods=['GET', 'POST'])
 @login_required

@@ -4,35 +4,46 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{% endblock %} - Sistema de Facturación</title>
-    
+        
     <!-- CSS Base siempre se carga -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
-        
-    <!-- CSS específico por sección -->
+    
+    <!-- Cargar CSS para "dashboard" -->
     {% if request.endpoint == 'dashboard' %}
         <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
     {% endif %}
-        
+    
+    <!-- Cargar CSS para productos, facturas, ventas, clientes -->
     {% if 'productos' in request.endpoint or 'facturas' in request.endpoint or 'ventas' in request.endpoint or 'clientes' in request.endpoint %}
         <link rel="stylesheet" href="{{ url_for('static', filename='css/tables.css') }}">
     {% endif %}
-
+    
+    <!-- Cargar CSS específico para "clientes" -->
     {% if 'clientes' in request.endpoint %}
         <link rel="stylesheet" href="{{ url_for('static', filename='css/charts.css') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/badges.css') }}">
     {% endif %}
-        
+    
+    <!-- Cargar CSS específico para "configuracion" -->
     {% if 'configuracion' in request.endpoint %}
         <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
     {% endif %}
     
+    <!-- Cargar CSS para el "chatbot" -->
+    {% if 'chatbot' in request.endpoint %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+        <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    {% endif %}
+        
     <!-- CSS Responsive siempre al final -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
-    
+        
     {% block extra_css %}{% endblock %}
 </head>
+    
+
 <body class="{% block body_class %}{% endblock %}">
     {% with messages = get_flashed_messages() %}
         {% if messages %}
