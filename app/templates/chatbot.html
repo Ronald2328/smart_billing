@@ -40,6 +40,10 @@
             // Renderiza contenido como Markdown
             contentDiv.innerHTML = marked.parse(content);
 
+            // Asegurar que los elementos de lista se mantengan dentro del mensaje
+            contentDiv.style.whiteSpace = "pre-wrap";
+            contentDiv.style.wordBreak = "break-word"; 
+
             messageDiv.appendChild(contentDiv);
             chatMessages.appendChild(messageDiv);
 
