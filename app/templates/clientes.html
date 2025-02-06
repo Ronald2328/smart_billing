@@ -13,19 +13,41 @@
         <table class="data-table">
             <thead>
                 <tr>
+                    <th>ID</th>
+                    <th>DNI</th>
                     <th>Nombre</th>
                     <th>Tipo</th>
-                    <th>Última Compra</th>
-                    <th>Total Compras</th>
+                    <th>Ultima compra</th>
+                    <th>Total compras</th>
                 </tr>
             </thead>
             <tbody>
                 {% for cliente in data.clientes %}
                 <tr>
-                    <td>{{ cliente.nombre }}</td>
+                    <td>{{ cliente.id }}</td>
+                    <td>
+                        {% if cliente.dni %}
+                            {{ cliente.dni }}
+                        {% else %}
+                            No disponible
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if cliente.nombre %}
+                            {{ cliente.nombre }}
+                        {% else %}
+                            No disponible
+                        {% endif %}
+                    </td>
                     <td><span class="badge badge-{{ cliente.tipo.lower() }}">{{ cliente.tipo }}</span></td>
-                    <td>{{ cliente.ultima_compra.strftime('%Y-%m-%d') }}</td>
-                    <td>${{ "{:,.2f}".format(cliente.total_compras) }}</td>
+                    <td>
+                        {% if cliente.ultima_compra %}
+                            {{ cliente.ultima_compra.strftime('%Y-%m-%d') }}
+                        {% else %}
+                            No disponible
+                        {% endif %}
+                    </td>
+                    <td>${{ cliente.total_compras }}</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -50,30 +72,47 @@
 document.addEventListener('DOMContentLoaded', function() {
     const clientes = JSON.parse('{{ data.clientes|tojson|safe }}');
     
-    // Preparar datos para los gráficos
-    const nombres = clientes.map(c => c.nombre);
-    const totales = clientes.map(c => c.total_compras);
+    // Filtrar y preparar los datos, asegurándose de que no haya valores nulos o undefined
+    const clientesValidos = clientes.filter(c => c.total_compras != null && c.nombre != null && c.id != null && c.dni != null);
+    const nombres = clientesValidos.map(c => c.nombre);
+    const totales = clientesValidos.map(c => c.total_compras);
+
+    // Ordenar los clientes por total_compras de mayor a menor
+    const clientesOrdenados = clientesValidos.sort((a, b) => b.total_compras - a.total_compras);
     
-    // Calcular totales por tipo
-    const totalesPorTipo = clientes.reduce((acc, c) => {
-        acc[c.tipo] = (acc[c.tipo] || 0) + c.total_compras;
-        return acc;
-    }, {});
+    // Seleccionar los 5 clientes con más compras
+    const topClientes = clientesOrdenados.slice(0, 5);
+    const topNombres = topClientes.map(c => c.nombre);
+    const topTotales = topClientes.map(c => c.total_compras);
+
+    // Calcular el total de compras de los demás clientes (agrupados como "Otros")
+    const totalOtros = clientesOrdenados.slice(5).reduce((acc, c) => acc + c.total_compras, 0);
+    
+    // También agrupar los clientes con datos nulos en "Otros"
+    const clientesConNulos = clientes.filter(c => c.total_compras == null || c.nombre == null || c.id == null || c.dni == null);
+    const totalNulos = clientesConNulos.reduce((acc, c) => acc + (c.total_compras || 0), 0);
+
+    // Si hay clientes "otros" (nulos o restantes), agregarlos a los datos
+    if (totalOtros > 0 || totalNulos > 0) {
+        topNombres.push('Otros');
+        topTotales.push(totalOtros + totalNulos);
+    }
 
     // Gráfico de Compras por Cliente
     const comprasCtx = document.getElementById('comprasChart').getContext('2d');
     new Chart(comprasCtx, {
         type: 'pie',
         data: {
-            labels: nombres,
+            labels: topNombres,
             datasets: [{
-                data: totales,
+                data: topTotales,
                 backgroundColor: [
                     '#FF6384',
                     '#36A2EB',
                     '#FFCE56',
                     '#4BC0C0',
-                    '#9966FF'
+                    '#9966FF',
+                    '#E0E0E0' 
                 ]
             }]
         },
@@ -90,6 +129,14 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Gráfico de Tipos de Cliente
+    const totalesPorTipo = clientes.reduce((acc, c) => {
+        // Incrementar la cantidad de clientes por tipo
+        if (c.tipo != null) {
+            acc[c.tipo] = (acc[c.tipo] || 0) + 1; // Contamos los clientes por tipo
+        }
+        return acc;
+    }, {});
+
     const tipoClienteCtx = document.getElementById('tipoClienteChart').getContext('2d');
     new Chart(tipoClienteCtx, {
         type: 'pie',

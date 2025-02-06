@@ -10,7 +10,7 @@ def verify_password(provided_password: str, stored_hash: str) -> bool:
 
 if __name__ == "__main__":
     # Hashear la contraseña
-    password = ""
+    password = "123456789"
     hashed_password = hash_password(password)
     print(f"Contraseña hasheada: {hashed_password}")
     

@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+
+{% block title %}Comprobantes emitidos{% endblock %}
+
+{% block page_title %}Comprobantes emitidos{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Comprobantes emitidos</h3>
+    </div>
+    
+    <form method="POST" action="{{ url_for('comprobante_emitido') }}" class="search-form">
+        <div class="search-container">
+            <!-- Campo para Fecha Inicio -->
+            <div class="search-field">
+                <label for="start_date">Fecha inicio</label>
+                <input type="date" id="start_date" name="start_date" value="{{ request.form['start_date'] if request.form.get('start_date') else '' }}">
+            </div>
+    
+            <!-- Campo para Fecha Fin -->
+            <div class="search-field">
+                <label for="end_date">Fecha fin</label>
+                <input type="date" id="end_date" name="end_date" value="{{ request.form['end_date'] if request.form.get('end_date') else '' }}">
+            </div>
+    
+            <!-- Campo para Número de Comprobante -->
+            <div class="search-field">
+                <label for="comprobante">N° Comprobante</label>
+                <input type="text" id="comprobante" name="comprobante" placeholder="Ej. 12345" value="{{ request.form['comprobante'] if request.form.get('comprobante') else '' }}">
+            </div>
+    
+            <!-- Botón de búsqueda -->
+            <button type="submit" class="search-button">Buscar</button>
+        </div>
+    </form>    
+    
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Fecha</th>
+                    <th>Comprobante</th>
+                    <th>ID cliente</th>
+                    <th>Unidades compradas</th>
+                    <th>Monto</th>
+                    <th>URL</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for venta in data.ventas %}
+                <tr>
+                    <td>{{ venta.id }}</td>
+                    <td>{{ venta.fecha }}</td>
+                    <td>{{ venta.numero_comprobante }}</td>
+                    <td>
+                        {% if venta.cliente_id %}
+                            {{ venta.cliente_id }}
+                        {% else %}
+                            No disponible
+                        {% endif %}
+                    </td>
+                    <td>{{ venta.cantidad_unidades }}</td>
+                    <td>{{ venta.monto }}</td>
+                    <td>
+                        <a href="{{ venta.url_comprobante }}" target="_blank">
+                            <i class="fas fa-file-alt" style="font-size: 1.5rem; color: #2563eb;"></i> <!-- Ícono de archivo -->
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

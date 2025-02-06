@@ -46,31 +46,29 @@ def logout():
 def dashboard():
     id_empresa = session.get('id_empresa')
     empresa_db = DBEmpresa(id_empresa)
-    data = empresa_db.get_dashboard_data()
+    
+    data1 = empresa_db.get_ventas()
+    data2 = empresa_db.get_clientes()
+    data3 = empresa_db.get_productos()
+    data4 = empresa_db.get_distribucion_clientes() 
+    metrica = empresa_db.get_dashboard_data()
 
     return render_template('dashboard.html', 
                          username=session['username'],
-                         data=data,
+                         data1=data1,
+                         data2=data2,
+                         data3=data3,
+                         data4=data4,
+                         metrica=metrica,
                          active_page='dashboard')
 
-@app.route('/ventas')
-@login_required
-def ventas():
-    id_empresa = session.get('id_empresa')
-    empresa_db = DBEmpresa(id_empresa)
-    data = empresa_db.get_ventas_data()
-    
-    return render_template('ventas.html', 
-                         username=session['username'],
-                         data=data,
-                         active_page='ventas')
 
 @app.route('/productos')
 @login_required
 def productos():
     id_empresa = session.get('id_empresa')
     empresa_db = DBEmpresa(id_empresa)
-    data = empresa_db.get_productos_data()
+    data = empresa_db.get_productos()
 
     return render_template('productos.html', 
                          username=session['username'],
@@ -82,48 +80,46 @@ def productos():
 def clientes():
     id_empresa = session.get('id_empresa')
     empresa_db = DBEmpresa(id_empresa)
-    data = empresa_db.get_clientes_data()
+    data = empresa_db.get_clientes()
 
     return render_template('clientes.html', 
                          username=session['username'],
                          data=data,
                          active_page='clientes')
 
-@app.route('/facturas', methods=['GET', 'POST'])
+@app.route('/emitir_comprobante', methods=['GET', 'POST'])
 @login_required
-def facturas():
-   id_empresa = session.get('id_empresa')
-   empresa_db = DBEmpresa(id_empresa)
+def emitir_comprobante():
+    id_empresa = session.get('id_empresa')
+    if not id_empresa:
+        return redirect(url_for('dashboard'))
+        
+    try:
+        return render_template('emitir_comprobante.html',
+                           username=session['username'],
+                           active_page='emitir_comprobante')
+    except Exception as e:
+        flash(f'Error al cargar la página: {str(e)}', 'error')
+        return redirect(url_for('dashboard'))
 
-   if request.method == 'POST':
-       datos_factura = request.get_json()
-       # Lógica pendiente
-       pass
-
-   # GET request
-   data = None
-   return render_template('facturas.html', 
-                        username=session['username'],
-                        data=data,
-                        active_page='facturas')
-
-@app.route('/boletas', methods=['GET', 'POST']) 
+@app.route('/comprobante_emitido', methods=['GET', 'POST'])
 @login_required
-def boletas():
-   id_empresa = session.get('id_empresa')
-   empresa_db = DBEmpresa(id_empresa)
+def comprobante_emitido():
+    id_empresa = session.get('id_empresa')
+    empresa_db = DBEmpresa(id_empresa)
 
-   if request.method == 'POST':
-       datos_boleta = request.get_json()
-       # Lógica pendiente
-       pass
+    # Obtener los parámetros del formulario
+    start_date = request.form.get('start_date')
+    end_date = request.form.get('end_date')
+    comprobante = request.form.get('comprobante')
 
-   # GET request
-   data = None
-   return render_template('boletas.html',
-                        username=session['username'],
-                        data=data,
-                        active_page='boletas')
+    # Filtrar las ventas basadas en los parámetros
+    data = empresa_db.get_ventas(start_date=start_date, end_date=end_date, comprobante=comprobante)
+
+    return render_template('comprobante_emitido.html', 
+                           username=session['username'],
+                           data=data,
+                           active_page='comprobante_emitido')
 
 @app.route('/chatbot', methods=['GET', 'POST'])
 @login_required
@@ -143,7 +139,9 @@ def chatbot():
         except Exception as e:
             return jsonify({'error': str(e)}), 500
 
-    return render_template('chatbot.html', username=session['username'], active_page='chatbot')
+    return render_template('chatbot.html', 
+                           username=session['username'], 
+                           active_page='chatbot')
 
 
 @app.route('/configuracion', methods=['GET', 'POST'])
