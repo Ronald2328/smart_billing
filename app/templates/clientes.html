@@ -24,7 +24,7 @@
             <tbody>
                 {% for cliente in data.clientes %}
                 <tr>
-                    <td>{{ cliente.id }}</td>
+                    <td>{{ cliente.cliente_id }}</td>
                     <td>
                         {% if cliente.dni %}
                             {{ cliente.dni }}
@@ -39,7 +39,7 @@
                             No disponible
                         {% endif %}
                     </td>
-                    <td><span class="badge badge-{{ cliente.tipo.lower() }}">{{ cliente.tipo }}</span></td>
+                    <td><span class="badge badge-{{ cliente.tipo_cliente.lower() }}">{{ cliente.tipo_cliente }}</span></td>
                     <td>
                         {% if cliente.ultima_compra %}
                             {{ cliente.ultima_compra.strftime('%Y-%m-%d') }}
@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const clientes = JSON.parse('{{ data.clientes|tojson|safe }}');
     
     // Filtrar y preparar los datos, asegurándose de que no haya valores nulos o undefined
-    const clientesValidos = clientes.filter(c => c.total_compras != null && c.nombre != null && c.id != null && c.dni != null);
+    const clientesValidos = clientes.filter(c => c.total_compras != null && c.nombre != null && c.cliente_id != null);
     const nombres = clientesValidos.map(c => c.nombre);
     const totales = clientesValidos.map(c => c.total_compras);
 
@@ -131,8 +131,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // Gráfico de Tipos de Cliente
     const totalesPorTipo = clientes.reduce((acc, c) => {
         // Incrementar la cantidad de clientes por tipo
-        if (c.tipo != null) {
-            acc[c.tipo] = (acc[c.tipo] || 0) + 1; // Contamos los clientes por tipo
+        if (c.tipo_cliente != null) {
+            acc[c.tipo_cliente] = (acc[c.tipo_cliente] || 0) + 1; // Contamos los clientes por tipo
         }
         return acc;
     }, {});

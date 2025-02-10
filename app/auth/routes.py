@@ -134,7 +134,8 @@ def chatbot():
         if not mensaje:
             return jsonify({'error': 'Mensaje vacío'}), 400
         try:
-            respuesta = chat_processor.process_message(mensaje) # Se procesa el mensaje usando el procesador de chat
+            # Se procesa el mensaje usando el procesador de chat
+            respuesta = chat_processor.process_message(mensaje, session.get('id_empresa')) 
             return jsonify({'response': respuesta})
         except Exception as e:
             return jsonify({'error': str(e)}), 500

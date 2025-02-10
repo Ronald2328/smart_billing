@@ -51,8 +51,8 @@
             <tbody>
                 {% for venta in data.ventas %}
                 <tr>
-                    <td>{{ venta.id }}</td>
-                    <td>{{ venta.fecha }}</td>
+                    <td>{{ venta.venta_id }}</td>
+                    <td>{{ venta.fecha_venta }}</td>
                     <td>{{ venta.numero_comprobante }}</td>
                     <td>
                         {% if venta.cliente_id %}
@@ -61,8 +61,8 @@
                             No disponible
                         {% endif %}
                     </td>
-                    <td>{{ venta.cantidad_unidades }}</td>
-                    <td>{{ venta.monto }}</td>
+                    <td>{{ venta.cantidad_total_unidades }}</td>
+                    <td>{{ venta.monto_total }}</td>
                     <td>
                         <a href="{{ venta.url_comprobante }}" target="_blank">
                             <i class="fas fa-file-alt" style="font-size: 1.5rem; color: #2563eb;"></i> <!-- Ícono de archivo -->

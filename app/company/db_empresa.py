@@ -8,6 +8,13 @@ from typing import Optional, Dict, Any, List
 import decimal
 
 class DBEmpresa:
+    """
+    Clase de interfaz de base de datos para manejar operaciones específicas de la empresa.
+    
+    :param id_empresa: Identificador de la empresa usado para inicializar la conexión
+    :type id_empresa: int
+    """
+    
     def __init__(self, id_empresa: int):
         try:
             config_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'db_config', f'db_empresa_{id_empresa}.json'))
@@ -38,6 +45,13 @@ class DBEmpresa:
             raise
 
     def getconn(self) -> pymysql.connections.Connection:
+        """
+        Crea una nueva conexión a la base de datos.
+        
+        :return: Objeto de conexión a la base de datos
+        :rtype: pymysql.connections.Connection
+        :raises: Exception si falla la creación de la conexión
+        """
         try:
             conn: pymysql.connections.Connection = self.connector.connect(
                 self.instance_connection_name,
@@ -52,6 +66,12 @@ class DBEmpresa:
             raise
 
     def create_pool(self) -> sqlalchemy.engine.Engine:
+        """
+        Crea un pool de conexiones.
+        
+        :return: Instancia del motor SQLAlchemy
+        :rtype: sqlalchemy.engine.Engine
+        """
         return sqlalchemy.create_engine(
             "mysql+pymysql://",
             creator=self.getconn,
@@ -62,6 +82,17 @@ class DBEmpresa:
         )
     
     def execute_query(self, query: str, params: Optional[Dict[str, Any]] = None) -> sqlalchemy.engine.Result:
+        """
+        Ejecuta una consulta SQL con parámetros opcionales.
+        
+        :param query: Cadena de consulta SQL
+        :type query: str
+        :param params: Parámetros de la consulta
+        :type params: Optional[Dict[str, Any]]
+        :return: Resultado de la consulta
+        :rtype: sqlalchemy.engine.Result
+        :raises: Exception si falla la ejecución de la consulta
+        """
         try:
             with self.pool.connect() as conn:
                 result = conn.execute(sqlalchemy.text(query), params or {})
@@ -72,23 +103,44 @@ class DBEmpresa:
             raise
 
     def convert_decimal_to_float(self, row: Dict[str, Any]) -> Dict[str, Any]:
-        return {key: float(value) if isinstance(value, (int, float, decimal.Decimal)) else value for key, value in row.items()}
+        """
+        Convierte tipos Decimal a float en un diccionario de fila.
+        
+        :param row: Fila de base de datos como diccionario
+        :type row: Dict[str, Any]
+        :return: Fila con valores Decimal convertidos a float
+        :rtype: Dict[str, Any]
+        """
+        return {key: float(value) if isinstance(value, (int, float, decimal.Decimal)) else value 
+                for key, value in row.items()}
 
     def get_ventas(self, start_date: Optional[str] = None, end_date: Optional[str] = None,
                    comprobante: Optional[str] = None) -> Dict[str, Any]:
+        """
+        Recupera registros de ventas con filtros opcionales.
+        
+        :param start_date: Filtro de fecha inicial
+        :type start_date: Optional[str]
+        :param end_date: Filtro de fecha final
+        :type end_date: Optional[str]
+        :param comprobante: Filtro de número de comprobante
+        :type comprobante: Optional[str]
+        :return: Diccionario conteniendo registros de ventas
+        :rtype: Dict[str, Any]
+        """
         query = "SELECT * FROM Ventas"
         params = {}
         conditions = []
 
         if start_date and end_date:
-            conditions.append("fecha BETWEEN :start_date AND :end_date")
+            conditions.append("fecha_venta BETWEEN :start_date AND :end_date")
             params['start_date'] = start_date
             params['end_date'] = end_date
         elif start_date:
-            conditions.append("fecha >= :start_date")
+            conditions.append("fecha_venta >= :start_date")
             params['start_date'] = start_date
         elif end_date:
-            conditions.append("fecha <= :end_date")
+            conditions.append("fecha_venta <= :end_date")
             params['end_date'] = end_date
 
         if comprobante:
@@ -98,7 +150,7 @@ class DBEmpresa:
         if conditions:
             query += " WHERE " + " AND ".join(conditions)
 
-        query += " ORDER BY fecha DESC"
+        query += " ORDER BY fecha_venta DESC"
 
         try:
             result = self.execute_query(query, params)
@@ -108,6 +160,12 @@ class DBEmpresa:
             return {}
 
     def get_clientes(self) -> Dict[str, Any]:
+        """
+        Recupera todos los registros de clientes.
+        
+        :return: Diccionario conteniendo registros de clientes
+        :rtype: Dict[str, Any]
+        """
         query = "SELECT * FROM Clientes"
         try:
             result = self.execute_query(query)
@@ -117,6 +175,12 @@ class DBEmpresa:
             return {}
 
     def get_productos(self) -> Dict[str, Any]:
+        """
+        Recupera todos los registros de productos.
+        
+        :return: Diccionario conteniendo registros de productos
+        :rtype: Dict[str, Any]
+        """
         query = "SELECT * FROM Productos"
         try:
             result = self.execute_query(query)
@@ -127,23 +191,35 @@ class DBEmpresa:
         
     def get_venta_producto(self, start_date: Optional[str] = None, end_date: Optional[str] = None,
                             comprobante: Optional[str] = None) -> Dict[str, Any]:
+        """
+        Recupera relaciones venta-producto con filtros opcionales.
+        
+        :param start_date: Filtro de fecha inicial
+        :type start_date: Optional[str]
+        :param end_date: Filtro de fecha final
+        :type end_date: Optional[str]
+        :param comprobante: Filtro de número de comprobante
+        :type comprobante: Optional[str]
+        :return: Diccionario conteniendo relaciones venta-producto
+        :rtype: Dict[str, Any]
+        """
         query = """
-            SELECT vp.venta_id, vp.producto_id, vp.cantidad_unidades 
+            SELECT vp.venta_id, vp.producto_id, vp.cantidad_producto 
             FROM Venta_Producto vp
-            JOIN Ventas v ON vp.venta_id = v.id
+            JOIN Ventas v ON vp.venta_id = v.venta_id
         """
         params = {}
         conditions = []
 
         if start_date and end_date:
-            conditions.append("v.fecha BETWEEN :start_date AND :end_date")
+            conditions.append("v.fecha_venta BETWEEN :start_date AND :end_date")
             params['start_date'] = start_date
             params['end_date'] = end_date
         elif start_date:
-            conditions.append("v.fecha >= :start_date")
+            conditions.append("v.fecha_venta >= :start_date")
             params['start_date'] = start_date
         elif end_date:
-            conditions.append("v.fecha <= :end_date")
+            conditions.append("v.fecha_venta <= :end_date")
             params['end_date'] = end_date
 
         if comprobante:
@@ -153,7 +229,7 @@ class DBEmpresa:
         if conditions:
             query += " WHERE " + " AND ".join(conditions)
 
-        query += " ORDER BY v.fecha DESC"
+        query += " ORDER BY v.fecha_venta DESC"
 
         try:
             result = self.execute_query(query, params)
@@ -163,7 +239,13 @@ class DBEmpresa:
             return {}
 
     def get_distribucion_clientes(self) -> Dict[str, Any]:
-        query = "SELECT * FROM DistribucionClientes"
+        """
+        Recupera estadísticas de distribución de clientes.
+        
+        :return: Diccionario conteniendo datos de distribución de clientes
+        :rtype: Dict[str, Any]
+        """
+        query = "SELECT * FROM Distribucion_Clientes"
         try:
             result = self.execute_query(query)
             return {'distribucion_clientes': [self.convert_decimal_to_float(dict(row._mapping)) for row in result]}
@@ -172,7 +254,13 @@ class DBEmpresa:
             return {}
 
     def get_conversaciones_chatbot(self) -> Dict[str, Any]:
-        query = "SELECT * FROM ConversacionesChatbot"
+        """
+        Recupera registros de conversaciones del chatbot.
+        
+        :return: Diccionario conteniendo conversaciones del chatbot
+        :rtype: Dict[str, Any]
+        """
+        query = "SELECT * FROM Conversaciones_Chatbot"
         try:
             result = self.execute_query(query)
             return {'conversaciones_chatbot': [self.convert_decimal_to_float(dict(row._mapping)) for row in result]}
@@ -181,6 +269,12 @@ class DBEmpresa:
             return {}
 
     def get_fecha_inicio_fin_mes(self):
+        """
+        Calcula fechas de inicio y fin del mes actual.
+        
+        :return: Tupla conteniendo objetos datetime de inicio y fin
+        :rtype: tuple[datetime, datetime]
+        """
         today = datetime.today()
         start_date = today.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         next_month = today.month % 12 + 1
@@ -191,24 +285,36 @@ class DBEmpresa:
         return start_date, end_date
 
     def get_ventas_del_mes(self) -> float:
+        """
+        Calcula el total de ventas del mes actual.
+        
+        :return: Monto total de ventas
+        :rtype: float
+        """
         start_date, end_date = self.get_fecha_inicio_fin_mes()
         query = """
-        SELECT SUM(monto) AS ventas_mes
+        SELECT COALESCE(SUM(monto_total), 0) AS ventas_mes
         FROM Ventas
-        WHERE fecha BETWEEN :start_date AND :end_date
+        WHERE fecha_venta BETWEEN :start_date AND :end_date
         """
         result = self.execute_query(query, {'start_date': start_date, 'end_date': end_date})
-        return result.fetchone()[0] if result else 0.0
+        return float(result.fetchone()[0])
 
     def get_producto_mas_vendido(self) -> str:
+        """
+        Obtiene el producto más vendido del mes actual.
+        
+        :return: Nombre del producto más vendido
+        :rtype: str
+        """
         start_date, end_date = self.get_fecha_inicio_fin_mes()
         query = """
-        SELECT p.nombre, SUM(vp.cantidad_unidades) AS total_unidades
+        SELECT p.nombre_producto, SUM(vp.cantidad_producto) AS total_unidades
         FROM Venta_Producto vp
-        JOIN Productos p ON vp.producto_id = p.id
-        JOIN Ventas v ON vp.venta_id = v.id
-        WHERE v.fecha BETWEEN :start_date AND :end_date
-        GROUP BY p.id
+        JOIN Productos p ON vp.producto_id = p.producto_id
+        JOIN Ventas v ON vp.venta_id = v.venta_id
+        WHERE v.fecha_venta BETWEEN :start_date AND :end_date
+        GROUP BY p.producto_id
         ORDER BY total_unidades DESC
         LIMIT 1
         """
@@ -216,16 +322,28 @@ class DBEmpresa:
         return result.fetchone()[0] if result else 'N/A'
 
     def get_total_unidades_vendidas(self) -> int:
+        """
+        Calcula el total de unidades vendidas en el mes actual.
+        
+        :return: Número total de unidades vendidas
+        :rtype: int
+        """
         start_date, end_date = self.get_fecha_inicio_fin_mes()
         query = """
-        SELECT SUM(cantidad_unidades) AS total_unidades
+        SELECT COALESCE(SUM(cantidad_total_unidades), 0) AS total_unidades
         FROM Ventas
-        WHERE fecha BETWEEN :start_date AND :end_date
+        WHERE fecha_venta BETWEEN :start_date AND :end_date
         """
         result = self.execute_query(query, {'start_date': start_date, 'end_date': end_date})
-        return result.fetchone()[0] if result else 0
+        return int(result.fetchone()[0])
     
     def get_dashboard_data(self) -> Dict[str, Any]:
+        """
+        Obtiene métricas combinadas para el dashboard.
+        
+        :return: Diccionario conteniendo métricas del dashboard
+        :rtype: Dict[str, Any]
+        """
         return {
             'metrica': {
                 'ventas_del_mes': self.get_ventas_del_mes(),
@@ -235,14 +353,15 @@ class DBEmpresa:
         }
     
     def close(self):
+        """Cierra las conexiones de base de datos y libera el pool de conexiones."""
         if hasattr(self, 'pool'):
             self.pool.dispose()
         if hasattr(self, 'connector'):
             self.connector.close()
 
     def __del__(self):
+        """Destructor para asegurar que las conexiones se cierren."""
         try:
             self.close()
         except:
             pass
-        
