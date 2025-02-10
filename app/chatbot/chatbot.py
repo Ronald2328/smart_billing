@@ -1,5 +1,3 @@
-# api_key='AIzaSyBZlGNBidxc5m4iUlL1pUGGp6zSg0jQbps'
-
 import sys
 import os
 from datetime import date, timedelta

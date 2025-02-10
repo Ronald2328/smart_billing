@@ -1,26 +1,47 @@
 # README.md
 
-# Proyecto de Facturación
+# Sistema de Facturación Empresarial
 
-Este proyecto es una aplicación de facturación que permite a los usuarios gestionar sus facturas y productos de manera eficiente. La aplicación está construida utilizando Flask y sigue una arquitectura organizada para facilitar el desarrollo y mantenimiento.
+## Descripción
+
+Sistema moderno de facturación desarrollado con Flask y Google Cloud SQL, diseñado para gestionar facturas, productos, clientes y reportes de manera eficiente.
+
+## Características
+
+- 🔐 Sistema de autenticación seguro
+- 📊 Dashboard interactivo
+- 🏢 Gestión multi-empresa
+- 🤖 Chatbot integrado con IA
+- 📈 Análisis predictivo de ventas
+- 🗃️ Gestión de productos y stock
+- 👥 Administración de clientes
+- 📄 Generación de facturas
 
 ## Estructura del Proyecto
 
-- **app/**: Carpeta principal de la aplicación que contiene la lógica del negocio.
-  - **static/**: Archivos estáticos como CSS y JavaScript.
-  - **templates/**: Archivos HTML para las vistas de la aplicación.
-  - **models.py**: Esquema de la base de datos.
-  - **routes.py**: Rutas principales de la aplicación.
-  - **utils.py**: Funciones auxiliares.
-  - **__init__.py**: Inicialización de la aplicación Flask.
-
-- **instance/**: Contiene archivos de configuración y la base de datos.
-  
-- **requirements.txt**: Lista de dependencias del proyecto.
-
-- **config.py**: Configuración general de la aplicación.
-
-- **run.py**: Archivo principal para ejecutar la aplicación.
+facturacion/
+├── app/
+│   ├── __init__.py
+│   ├── chatbot/
+│   │   ├── __init__.py
+│   │   ├── chatbot.py
+│   │   └── predictor.py
+│   ├── company/
+│   │   ├── __init__.py
+│   │   ├── db_main.py
+│   │   └── db_empresa.py
+│   ├── static/
+│   │   ├── css/
+│   │   ├── js/
+│   │   └── images/
+│   ├── templates/
+│   │   ├── login.html
+│   │   ├── dashboard.html
+│   │   ├── productos.html
+│   │   └── facturas.html
+│   └── routes.py
+├── config.py
+└── run.py
 
 ## Instalación
 
