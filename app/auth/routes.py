@@ -124,8 +124,12 @@ def comprobante_emitido():
 @app.route('/chatbot', methods=['GET', 'POST'])
 @login_required
 def chatbot():
+    # Inicializar el historial de conversación en la sesión si no existe
+    if 'chat_history' not in session:
+        session['chat_history'] = []
+
     # Inicializa la clase ChatProcessor que maneja el procesamiento de mensajes
-    chat_processor = ChatProcessor()
+    chat_processor = ChatProcessor(max_context_length=3)
 
     if request.method == 'POST':
         data = request.get_json()
@@ -134,8 +138,17 @@ def chatbot():
         if not mensaje:
             return jsonify({'error': 'Mensaje vacío'}), 400
         try:
-            # Se procesa el mensaje usando el procesador de chat
-            respuesta = chat_processor.process_message(mensaje, session.get('id_empresa')) 
+            # Se procesa el mensaje usando el procesador de chat con el historial
+            respuesta, nuevo_historial = chat_processor.process_message(
+                mensaje, 
+                session.get('id_empresa'),
+                session.get('chat_history', [])
+            )
+            
+            # Actualizar el historial en la sesión
+            session['chat_history'] = nuevo_historial
+            session.modified = True  
+             
             return jsonify({'response': respuesta})
         except Exception as e:
             return jsonify({'error': str(e)}), 500

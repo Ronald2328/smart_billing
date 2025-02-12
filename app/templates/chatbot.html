@@ -20,16 +20,33 @@
         </div>
     </div>
 </div>
+
+<template id="typing-indicator">
+    <div class="chat-message bot typing-message">
+        <div class="chat-message-content">
+            <div class="typing-indicator">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </div>
+</template>
 {% endblock %}
 
-{% block page_js %}
+{% block extra_js %}
+<!-- Primero cargamos marked.js -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<!-- Luego nuestro script -->
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const chatMessages = document.getElementById('chatMessages');
         const chatInput = document.getElementById('chatInput');
         const chatSendBtn = document.getElementById('chatSendBtn');
+        const typingTemplate = document.getElementById('typing-indicator');
 
-        // Agrega un mensaje al chat
+        // Función para agregar un mensaje al chat
         function addMessage(content, type) {
             const messageDiv = document.createElement('div');
             messageDiv.classList.add('chat-message', type);
@@ -37,31 +54,43 @@
             const contentDiv = document.createElement('div');
             contentDiv.classList.add('chat-message-content');
 
-            // Renderiza contenido como Markdown
             contentDiv.innerHTML = marked.parse(content);
-
-            // Asegurar que los elementos de lista se mantengan dentro del mensaje
             contentDiv.style.whiteSpace = "pre-wrap";
             contentDiv.style.wordBreak = "break-word"; 
 
             messageDiv.appendChild(contentDiv);
             chatMessages.appendChild(messageDiv);
-
-            // Scroll hacia abajo
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
+        // Función para mostrar el indicador de escritura
+        function showTypingIndicator() {
+            const typingIndicator = typingTemplate.content.cloneNode(true);
+            chatMessages.appendChild(typingIndicator);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return chatMessages.lastElementChild;
+        }
 
-        // Enviar mensaje al servidor
+        // Función para remover el indicador de escritura
+        function removeTypingIndicator(indicator) {
+            if (indicator && indicator.parentNode) {
+                indicator.remove();
+            }
+        }
+
+        // Función para enviar un mensaje al chatbot
         async function sendMessage() {
             const message = chatInput.value.trim();
-            if (!message) return; // No enviar mensajes vacíos
+            if (!message) return;
 
-            // Muestra el mensaje del usuario
+            // Agregar mensaje al chat
             addMessage(message, 'user');
             chatInput.value = '';
 
+            const typingIndicator = showTypingIndicator(); // Mostrar indicador de escritura
+
             try {
+                // Enviar mensaje al servidor
                 const response = await fetch('/chatbot', {
                     method: 'POST',
                     headers: {
@@ -70,28 +99,30 @@
                     body: JSON.stringify({ message: message })
                 });
 
+                removeTypingIndicator(typingIndicator); // Remover indicador de escritura
+                
+                // Verificar si la respuesta fue exitosa
                 if (!response.ok) {
                     throw new Error('Error en la comunicación con el servidor');
                 }
 
-                const data = await response.json();
+                const data = await response.json(); // Obtener datos de la respuesta
 
-                // Muestra la respuesta del bot
+                // Mostrar respuesta en el chat
                 if (data.response) {
                     addMessage(data.response, 'bot');
                 } else if (data.error) {
                     addMessage('Error: ' + data.error, 'bot');
-                }
+                }    
             } catch (error) {
                 console.error('Error:', error);
+                removeTypingIndicator(typingIndicator);
                 addMessage('Hubo un error al procesar tu mensaje.', 'bot');
             }
         }
-
-        // Enviar mensaje al hacer clic en el botón
+        
+        // Eventos para enviar mensajes
         chatSendBtn.addEventListener('click', sendMessage);
-
-        // Enviar mensaje al presionar Enter
         chatInput.addEventListener('keydown', function (e) {
             if (e.key === 'Enter') {
                 sendMessage();

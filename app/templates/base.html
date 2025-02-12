@@ -33,8 +33,9 @@
     
     <!-- Cargar CSS para el "chatbot" -->
     {% if 'chatbot' in request.endpoint %}
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
-        <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/typing.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     {% endif %}
     
     {% if 'comprobante_emitido' in request.endpoint %}
