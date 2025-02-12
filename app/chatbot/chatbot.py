@@ -59,6 +59,8 @@ class ChatProcessor:
         return self.chat_session
 
     def process_message(self, user_message, company_id, conversation_history=None):
+        """Procesa un mensaje del usuario y devuelve una respuesta del modelo generativo."""
+
         try:
             if conversation_history is None:
                 conversation_history = []
@@ -96,22 +98,9 @@ class ChatProcessor:
     def summarize_data(self, data, user_message):
         """Convierte los datos obtenidos en una descripción para el LLM."""
         
-        summary = "Aquí están los datos relevantes:\n"
-        
-        for view, content in data.items():
-            datos = content.get('datos', [])
-            if not datos:
-                summary += f"- No se encontraron datos para {view}.\n"
-                continue
-
-            # Mostrar solo los primeros 3 registros como ejemplo
-            summary += f"- Datos de {view} (primeros 3 registros):\n"
-            for row in datos[:3]:
-                summary += f"  {row}\n"
-
         prompt = f"""
         Usuario: {user_message}
-        Datos: {summary}
+        Datos: {data}
         
         Genera una respuesta concisa explicando los datos encontrados de forma clara y profesional.
         """
