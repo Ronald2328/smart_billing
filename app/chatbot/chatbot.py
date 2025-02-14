@@ -46,7 +46,8 @@ class ChatProcessor:
                      "- Evita explicaciones técnicas innecesarias\n" +
                      "- Destaca patrones y tendencias clave\n" +
                      "- Responde de forma directa y profesional\n" +
-                     "- Mantiene contexto de la conversación"]
+                     "- Mantiene contexto de la conversación"+
+                     "- La moneda son los soles peruanos (S/)."]
         }
 
         history = [system_message]
@@ -107,43 +108,66 @@ class ChatProcessor:
         
         return prompt
 
+    from datetime import date
+
     def classify_message(self, user_message):
+        todate = date.today().strftime("%Y-%m-%d")
         prompt = f"""
-        Clasifica este mensaje: "{user_message}"
-        
-        - Si la pregunta no está relacionada con la empresa, responde solo 'out_of_scope'.
-        - Si la pregunta es sobre ventas generales, totales o ingresos globales, incluye 'sales'.
-        - Si la pregunta es sobre ventas específicas por producto o cliente, incluye 'sales_details'.
-        - Si la pregunta es sobre predicciones, tendencias o evolución de ventas, incluye 'sales_trends'.
-        - Si la pregunta es sobre stock, inventario o disponibilidad de productos, incluye 'inventory'.
-        - Si la pregunta es sobre patrones de compra o clientes frecuentes, incluye 'customer_analysis'.
-        - Si la pregunta es sobre tipos de cliente o segmentación, incluye 'customer_distribution'.
-        
-        Devuelve una lista separada por comas si hay múltiples categorías.
+        Basado en el historial de conversación y el siguiente mensaje del usuario:
+
+        Mensaje: "{user_message}"
+
+        Clasifica el mensaje en una o más de las siguientes categorías:
+        - 'sales' si se refiere a ventas generales, ingresos globales o facturación.
+        - 'sales_details' si menciona ventas específicas por producto o cliente.
+        - 'sales_trends' si trata sobre predicciones, tendencias o evolución de ventas.
+        - 'inventory' si está relacionado con stock, inventario o disponibilidad de productos.
+        - 'customer_analysis' si se enfoca en patrones de compra o clientes frecuentes.
+        - 'customer_distribution' si trata sobre tipos de clientes o segmentación.
+
+        Si el mensaje no encaja exactamente en una de estas categorías pero sigue estando relacionado con la empresa, elige la categoría más cercana. Usa 'out_of_scope' solo si definitivamente no tiene relación con la empresa.
+
+        También determina un rango de fechas relevante basado en el contexto del mensaje. Si no se menciona explícitamente una fecha, usa el período más lógico, como el mes en curso o el último mes disponible.
+
+        Ten en cuenta que la fecha actual es {todate}, usala de referencia para sacar el intervalo de fechas.
+
+        Responde con los valores en el siguiente formato exacto:
+        Categorías: categoría1, categoría2, ...
+        Fecha de inicio: YYYY-MM-DD
+        Fecha de fin: YYYY-MM-DD
         """
-        
+
         try:
             response = self.model.start_chat().send_message(prompt)
-            intents = [intent.strip().lower() for intent in response.text.split(',')]
-            
+            lines = response.text.strip().split("\n")
+
+            # Extraer categorías
+            intents = lines[0].replace("Categorías:", "").strip().split(",")
+            intents = [intent.strip().lower() for intent in intents]
+
             valid_intents = [i for i in intents if i in self.intent_view_mapping]
             if not valid_intents:
                 valid_intents.append("out_of_scope")
 
-            views = [self.intent_view_mapping[intent] for intent in valid_intents if intent in self.intent_view_mapping]
-            start_date, end_date = self._extract_date_range(user_message)
+            # Extraer fechas
+            start_date = lines[1].replace("Fecha de inicio:", "").strip()
+            end_date = lines[2].replace("Fecha de fin:", "").strip()
+
+            # Convertir fechas a objetos datetime
+            try:
+                start_date = date.fromisoformat(start_date)
+                end_date = date.fromisoformat(end_date)
+            except ValueError:
+                start_date = date.today().replace(day=1) 
+                end_date = date.today()
+
+            views = [self.intent_view_mapping[intent] for intent in valid_intents]
+
             return valid_intents, views, start_date, end_date
+
         except Exception as e:
             print(f"Error en clasificación: {str(e)}")
             return ['sales'], [self.intent_view_mapping['sales']], date.today().replace(day=1), date.today()
-
-    def _extract_date_range(self, message):
-        today = date.today()
-        if 'este mes' in message.lower():
-            return today.replace(day=1), today
-        if 'última semana' in message.lower():
-            return today - timedelta(days=7), today
-        return today.replace(day=1), today
 
     def get_view_data(self, views, start_date, end_date, company_id):
 

@@ -120,13 +120,9 @@ class DBEmpresa:
         Recupera registros de ventas con filtros opcionales.
         
         :param start_date: Filtro de fecha inicial
-        :type start_date: Optional[str]
         :param end_date: Filtro de fecha final
-        :type end_date: Optional[str]
         :param comprobante: Filtro de número de comprobante
-        :type comprobante: Optional[str]
         :return: Diccionario conteniendo registros de ventas
-        :rtype: Dict[str, Any]
         """
         query = "SELECT * FROM Ventas"
         params = {}
@@ -152,6 +148,9 @@ class DBEmpresa:
 
         query += " ORDER BY fecha_venta DESC"
 
+        if not conditions:
+            query += " LIMIT 100"
+
         try:
             result = self.execute_query(query, params)
             return {'ventas': [self.convert_decimal_to_float(dict(row._mapping)) for row in result]}
@@ -159,16 +158,56 @@ class DBEmpresa:
             print(f"Error retrieving ventas: {e}")
             return {}
 
-    def get_clientes(self) -> Dict[str, Any]:
+    def get_clientes(self, dni: Optional[str] = None, nombre: Optional[str] = None, 
+                    tipo_cliente: Optional[str] = None, start_date: Optional[str] = None, 
+                    end_date: Optional[str] = None) -> Dict[str, Any]:
         """
-        Recupera todos los registros de clientes.
+        Recupera registros de clientes con filtros opcionales.
         
+        :param dni: Filtro de número de documento
+        :param nombre: Filtro de nombre del cliente
+        :param tipo_cliente: Filtro de tipo de cliente
+        :param start_date: Filtro de fecha inicial de última compra
+        :param end_date: Filtro de fecha final de última compra
         :return: Diccionario conteniendo registros de clientes
-        :rtype: Dict[str, Any]
         """
         query = "SELECT * FROM Clientes"
+        params = {}
+        conditions = []
+
+        if dni:
+            conditions.append("dni = :dni")
+            params['dni'] = dni
+
+        if nombre:
+            conditions.append("nombre LIKE :nombre")
+            params['nombre'] = f"%{nombre}%"
+
+        if tipo_cliente:
+            conditions.append("tipo_cliente = :tipo_cliente")
+            params['tipo_cliente'] = tipo_cliente
+
+        if start_date and end_date:
+            conditions.append("ultima_compra BETWEEN :start_date AND :end_date")
+            params['start_date'] = start_date
+            params['end_date'] = end_date
+        elif start_date:
+            conditions.append("ultima_compra >= :start_date")
+            params['start_date'] = start_date
+        elif end_date:
+            conditions.append("ultima_compra <= :end_date")
+            params['end_date'] = end_date
+
+        if conditions:
+            query += " WHERE " + " AND ".join(conditions)
+
+        query += " ORDER BY ultima_compra DESC"
+
+        if not conditions:
+            query += " LIMIT 100"
+
         try:
-            result = self.execute_query(query)
+            result = self.execute_query(query, params)
             return {'clientes': [self.convert_decimal_to_float(dict(row._mapping)) for row in result]}
         except Exception as e:
             print(f"Error retrieving clients: {e}")

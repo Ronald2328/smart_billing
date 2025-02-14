@@ -75,12 +75,24 @@ def productos():
                          data=data,
                          active_page='productos')
 
-@app.route('/clientes')
+@app.route('/clientes', methods=['GET', 'POST'])
 @login_required
 def clientes():
     id_empresa = session.get('id_empresa')
     empresa_db = DBEmpresa(id_empresa)
-    data = empresa_db.get_clientes()
+
+    # Obtener los parammetros del formulario
+    dni = request.form.get('dni')
+    nombre = request.form.get('nombre')
+    tipo_cliente = request.form.get('tipo_cliente')
+    start_date = request.form.get('start_date')
+    end_date = request.form.get('end_date')
+
+    data = empresa_db.get_clientes(dni=dni, 
+                                   nombre=nombre, 
+                                   tipo_cliente=tipo_cliente, 
+                                   start_date=start_date, 
+                                   end_date=end_date)
 
     return render_template('clientes.html', 
                          username=session['username'],
@@ -114,7 +126,9 @@ def comprobante_emitido():
     comprobante = request.form.get('comprobante')
 
     # Filtrar las ventas basadas en los parámetros
-    data = empresa_db.get_ventas(start_date=start_date, end_date=end_date, comprobante=comprobante)
+    data = empresa_db.get_ventas(start_date=start_date, 
+                                 end_date=end_date, 
+                                 comprobante=comprobante)
 
     return render_template('comprobante_emitido.html', 
                            username=session['username'],

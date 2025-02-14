@@ -25,8 +25,8 @@
                 <tr>
                     <td>{{ producto.producto_id }}</td>
                     <td>{{ producto.nombre_producto }}</td>
-                    <td>{{ producto.precio_compra }}</td>
-                    <td>{{ producto.precio_venta }}</td>
+                    <td>S/ {{ producto.precio_compra }}</td>
+                    <td>S/ {{ producto.precio_venta }}</td>
                     <td>{{ producto.unidades_disponibles }}</td>
                 </tr>
                 {% endfor %}
@@ -34,4 +34,37 @@
         </table>
     </div>
 </div>
+
+<div class="chart-container">
+    <div class="chart-box">
+        <h3 class="chart-title">Top 10 Productos por Stock</h3>
+        <div class="chart-wrapper">
+            <canvas id="stockChart"></canvas>
+        </div>
+    </div>
+    <div class="chart-box">
+        <h3 class="chart-title">Top 10 Productos por Margen de Ganancia</h3>
+        <div class="chart-wrapper">
+            <canvas id="margenChart"></canvas>
+        </div>
+    </div>
+    <div class="chart-box">
+        <h3 class="chart-title">Productos con Stock Crítico</h3>
+        <div class="chart-wrapper">
+            <canvas id="stockCriticoChart"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_js %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module">
+        import { initProductoCharts } from "{{ url_for('static', filename='js/productoCharts.js') }}";
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const productos  = JSON.parse('{{ data.productos|tojson|safe }}');
+            initProductoCharts(productos);
+        });
+    </script>
 {% endblock %}

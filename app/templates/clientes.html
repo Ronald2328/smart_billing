@@ -9,6 +9,53 @@
     <div class="card-header">
         <h3 class="card-title">Listado de Clientes</h3>
     </div>
+    
+    <form method="POST" action="{{ url_for('clientes') }}" class="search-form">
+        <div class="search-container">
+            <!-- Campo para DNI -->
+            <div class="search-field">
+                <label for="dni">DNI</label>
+                <input type="text" id="dni" name="dni" placeholder="Ej. 12345678" 
+                       value="{{ request.form['dni'] if request.form.get('dni') else '' }}">
+            </div>
+
+            <!-- Campo para Nombre -->
+            <div class="search-field">
+                <label for="nombre">Nombre</label>
+                <input type="text" id="nombre" name="nombre" placeholder="Ej. Juan Pérez"
+                       value="{{ request.form['nombre'] if request.form.get('nombre') else '' }}">
+            </div>
+
+            <!-- Campo para Tipo de Cliente -->
+            <div class="search-field">
+                <label for="tipo_cliente">Tipo de Cliente</label>
+                <select id="tipo_cliente" name="tipo_cliente">
+                    <option value="">Todos</option>
+                    <option value="premium" {% if request.form.get('tipo_cliente') == 'premium' %}selected{% endif %}>premium</option>
+                    <option value="regular" {% if request.form.get('tipo_cliente') == 'regular' %}selected{% endif %}>regular</option>
+                    <option value="ocasional" {% if request.form.get('tipo_cliente') == 'ocasional' %}selected{% endif %}>ocasional</option>
+                </select>
+            </div>
+
+            <!-- Campo para Fecha Inicio de última compra -->
+            <div class="search-field">
+                <label for="start_date">Última compra desde</label>
+                <input type="date" id="start_date" name="start_date" 
+                       value="{{ request.form['start_date'] if request.form.get('start_date') else '' }}">
+            </div>
+
+            <!-- Campo para Fecha Fin de última compra -->
+            <div class="search-field">
+                <label for="end_date">Última compra hasta</label>
+                <input type="date" id="end_date" name="end_date" 
+                       value="{{ request.form['end_date'] if request.form.get('end_date') else '' }}">
+            </div>
+
+            <!-- Botón de búsqueda -->
+            <button type="submit" class="search-button">Buscar</button>
+        </div>
+    </form>
+
     <div class="table-container">
         <table class="data-table">
             <thead>
@@ -47,7 +94,7 @@
                             No disponible
                         {% endif %}
                     </td>
-                    <td>${{ cliente.total_compras }}</td>
+                    <td>S/ {{ cliente.total_compras }}</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -68,100 +115,13 @@
 {% endblock %}
 
 {% block page_js %}
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const clientes = JSON.parse('{{ data.clientes|tojson|safe }}');
-    
-    // Filtrar y preparar los datos, asegurándose de que no haya valores nulos o undefined
-    const clientesValidos = clientes.filter(c => c.total_compras != null && c.nombre != null && c.cliente_id != null);
-    const nombres = clientesValidos.map(c => c.nombre);
-    const totales = clientesValidos.map(c => c.total_compras);
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="module">
+    import { initClienteCharts } from "{{ url_for('static', filename='js/clienteCharts.js') }}";
 
-    // Ordenar los clientes por total_compras de mayor a menor
-    const clientesOrdenados = clientesValidos.sort((a, b) => b.total_compras - a.total_compras);
-    
-    // Seleccionar los 5 clientes con más compras
-    const topClientes = clientesOrdenados.slice(0, 5);
-    const topNombres = topClientes.map(c => c.nombre);
-    const topTotales = topClientes.map(c => c.total_compras);
-
-    // Calcular el total de compras de los demás clientes (agrupados como "Otros")
-    const totalOtros = clientesOrdenados.slice(5).reduce((acc, c) => acc + c.total_compras, 0);
-    
-    // También agrupar los clientes con datos nulos en "Otros"
-    const clientesConNulos = clientes.filter(c => c.total_compras == null || c.nombre == null || c.id == null || c.dni == null);
-    const totalNulos = clientesConNulos.reduce((acc, c) => acc + (c.total_compras || 0), 0);
-
-    // Si hay clientes "otros" (nulos o restantes), agregarlos a los datos
-    if (totalOtros > 0 || totalNulos > 0) {
-        topNombres.push('Otros');
-        topTotales.push(totalOtros + totalNulos);
-    }
-
-    // Gráfico de Compras por Cliente
-    const comprasCtx = document.getElementById('comprasChart').getContext('2d');
-    new Chart(comprasCtx, {
-        type: 'pie',
-        data: {
-            labels: topNombres,
-            datasets: [{
-                data: topTotales,
-                backgroundColor: [
-                    '#FF6384',
-                    '#36A2EB',
-                    '#FFCE56',
-                    '#4BC0C0',
-                    '#9966FF',
-                    '#E0E0E0' 
-                ]
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: true, 
-            plugins: {
-                legend: {
-                    position: 'bottom',
-                    display: true
-                }
-            }
-        }
+    document.addEventListener('DOMContentLoaded', function() {
+        const clientes = JSON.parse('{{ data.clientes|tojson|safe }}');
+        initClienteCharts(clientes);
     });
-
-    // Gráfico de Tipos de Cliente
-    const totalesPorTipo = clientes.reduce((acc, c) => {
-        // Incrementar la cantidad de clientes por tipo
-        if (c.tipo_cliente != null) {
-            acc[c.tipo_cliente] = (acc[c.tipo_cliente] || 0) + 1; // Contamos los clientes por tipo
-        }
-        return acc;
-    }, {});
-
-    const tipoClienteCtx = document.getElementById('tipoClienteChart').getContext('2d');
-    new Chart(tipoClienteCtx, {
-        type: 'pie',
-        data: {
-            labels: Object.keys(totalesPorTipo),
-            datasets: [{
-                data: Object.values(totalesPorTipo),
-                backgroundColor: [
-                    '#ffd700',
-                    '#4CAF50',
-                    '#2196F3'
-                ]
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: true, 
-            plugins: {
-                legend: {
-                    position: 'bottom',
-                    display: true
-                }
-            }
-        }
-    });
-});
 </script>
 {% endblock %}
