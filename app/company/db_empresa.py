@@ -390,6 +390,8 @@ class DBEmpresa:
                 'total_unidades_vendidas': self.get_total_unidades_vendidas()
             }
         }
+    def comprobante_emitido(self, datos):
+        return None
     
     def close(self):
         """Cierra las conexiones de base de datos y libera el pool de conexiones."""

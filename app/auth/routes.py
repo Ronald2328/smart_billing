@@ -103,16 +103,25 @@ def clientes():
 @login_required
 def emitir_comprobante():
     id_empresa = session.get('id_empresa')
-    if not id_empresa:
-        return redirect(url_for('dashboard'))
+    empresa_db = DBEmpresa(id_empresa)
+    
+    if request.method == 'POST':
+        # Recibir los datos JSON del formulario
+        datos = request.json
         
-    try:
-        return render_template('emitir_comprobante.html',
-                           username=session['username'],
-                           active_page='emitir_comprobante')
-    except Exception as e:
-        flash(f'Error al cargar la página: {str(e)}', 'error')
-        return redirect(url_for('dashboard'))
+        # Llamar a la función para guardar el comprobante
+        resultado = empresa_db.comprobante_emitido(datos)
+        
+        # Retornar respuesta JSON
+        return jsonify({'success': True, 'mensaje': 'Comprobante emitido correctamente'})
+    
+    # Para solicitudes GET, mostrar el formulario
+    data = empresa_db.get_productos()
+    
+    return render_template('emitir_comprobante.html',
+                         username=session['username'],
+                         data=data,
+                         active_page='emitir_comprobante')
 
 @app.route('/comprobante_emitido', methods=['GET', 'POST'])
 @login_required

@@ -1,0 +1,161 @@
+{% extends "layout.html" %}
+
+{% block title %}Emitir Comprobante{% endblock %}
+
+{% block page_title %}Emitir Comprobante{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Emisión de Comprobante</h3>
+    </div>
+    <div class="card-body">
+        <form id="comprobanteForm" method="POST" onsubmit="return submitComprobante()">
+            <div class="form-section">
+                <h4>Tipo de Comprobante</h4>
+                <div class="toggle-container">
+                    <label class="toggle">
+                        <input type="checkbox" id="tipoComprobante" name="tipo_comprobante" onchange="toggleComprobanteTipo()">
+                        <span class="slider"></span>
+                        <span class="toggle-label" id="comprobanteLabel">Boleta</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h4>Datos del Cliente</h4>
+                <div class="client-data-table">
+                    <div class="client-row">
+                        <div class="document-group">
+                            <div id="dniGroup">
+                                <label for="dni">DNI:</label>
+                                <input type="text" id="dni" name="dni" maxlength="8" pattern="[0-9]{8}" title="Ingrese 8 dígitos">
+                            </div>
+                            <div id="rucGroup" class="hidden">
+                                <label for="ruc">RUC:</label>
+                                <input type="text" id="ruc" name="ruc" maxlength="11" pattern="[0-9]{11}" title="Ingrese 11 dígitos" required>
+                            </div>
+                        </div>
+                        <div class="name-group">
+                            <label id="nombreLabel" for="nombreCliente">Nombre:</label>
+                            <input type="text" id="nombreCliente" name="nombre_cliente">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h4>Productos</h4>
+                <div class="productos-search-container">
+                    <div class="search-box">
+                        <label for="buscarProducto">Buscar Producto:</label>
+                        <div class="search-input-container">
+                            <input type="text" id="buscarProducto" placeholder="Escriba para buscar..." oninput="buscarProductos()">
+                            <div id="sugerenciasProductos" class="sugerencias-dropdown"></div>
+                        </div>
+                    </div>
+                    <button type="button" id="verTodosBtn" class="btn secondary" onclick="mostrarTodosProductos()">Ver Todos</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table" id="tablaProductos">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Precio Unitario</th>
+                                <th>Cantidad</th>
+                                <th>Subtotal</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaProductos">
+                            <!-- Aquí se agregarán los productos seleccionados -->
+                        </tbody>
+                    </table>
+                    <div id="noProductsMessage" class="no-products-message">
+                        No hay productos seleccionados. Busque y añada productos.
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section summary">
+                <div class="total-container">
+                    <div class="subtotal-row">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">S/ 0.00</span>
+                    </div>
+                    <div class="igv-row">
+                        <span>IGV (18%):</span>
+                        <span id="igv">S/ 0.00</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Total:</span>
+                        <span id="total">S/ 0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn primary">Emitir Comprobante</button>
+                <button type="button" class="btn secondary" onclick="limpiarFormulario()">Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal para mostrar todos los productos -->
+<div id="productosModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Seleccionar Producto</h3>
+            <span class="close" onclick="cerrarModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <div class="search-container">
+                <input type="text" id="filtroProductos" placeholder="Filtrar productos..." oninput="filtrarProductosModal()">
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaProductosModal">
+                        {% for producto in data.productos %}
+                        <tr>
+                            <td>{{ producto.nombre_producto }}</td>
+                            <td>S/ {{ producto.precio_venta }}</td>
+                            <td>{{ producto.unidades_disponibles | int }}</td>
+                            <td>
+                                <button type="button" class="btn small primary" 
+                                        onclick="seleccionarProducto('{{ producto.producto_id }}', 
+                                                                   '{{ producto.nombre_producto }}', 
+                                                                   '{{ producto.precio_venta }}',
+                                                                   '{{ producto.unidades_disponibles }}')">
+
+                                    Seleccionar
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/comprobante.js') }}"></script>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/comprobante.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

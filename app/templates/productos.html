@@ -27,7 +27,7 @@
                     <td>{{ producto.nombre_producto }}</td>
                     <td>S/ {{ producto.precio_compra }}</td>
                     <td>S/ {{ producto.precio_venta }}</td>
-                    <td>{{ producto.unidades_disponibles }}</td>
+                    <td>{{ producto.unidades_disponibles | int }}</td>
                 </tr>
                 {% endfor %}
             </tbody>

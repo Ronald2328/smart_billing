@@ -1,0 +1,414 @@
+/* Estilos específicos para emitir comprobante */
+.toggle-container {
+    margin: 20px 0;
+}
+
+.toggle {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+}
+
+.toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 34px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: #2196F3;
+}
+
+input:checked + .slider:before {
+    transform: translateX(26px);
+}
+
+.toggle-label {
+    position: absolute;
+    left: 70px;
+    top: 7px;
+    white-space: nowrap;
+    font-weight: bold;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Estilos de la sección del formulario */
+.form-section {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.form-section h4 {
+    margin-bottom: 15px;
+    color: #333;
+    font-weight: 600;
+}
+
+/* Estilos de tabla para datos del cliente */
+.client-data-table {
+    width: 100%;
+    max-width: 800px;
+}
+
+.client-row {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.document-group, .name-group {
+    flex: 1;
+}
+
+.document-group input, .name-group input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    margin-top: 5px;
+}
+
+/* Estilos para la búsqueda de productos */
+.productos-search-container {
+    display: flex;
+    align-items: flex-end;
+    margin-bottom: 20px;
+    gap: 15px;
+}
+
+.search-box {
+    flex: 1;
+}
+
+.search-input-container {
+    position: relative;
+}
+
+#buscarProducto {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.sugerencias-dropdown {
+    position: absolute;
+    background: white;
+    border: 1px solid #ddd;
+    border-top: none;
+    max-height: 200px;
+    overflow-y: auto;
+    width: 100%;
+    z-index: 10;
+    display: none;
+    border-radius: 0 0 4px 4px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.sugerencia-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+}
+
+.sugerencia-item:hover {
+    background-color: #f5f5f5;
+}
+
+.precio-sugerencia {
+    color: #666;
+    font-size: 0.9em;
+}
+
+/* Tabla de productos */
+.table-container {
+    margin-top: 20px;
+    border: 1px solid #eee;
+    border-radius: 5px;
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th {
+    background-color: #f8f8f8;
+    padding: 12px;
+    text-align: left;
+    border-bottom: 2px solid #ddd;
+    font-weight: 600;
+}
+
+.data-table td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.data-table tr:last-child td {
+    border-bottom: none;
+}
+
+.data-table tr:hover {
+    background-color: #f9f9f9;
+}
+
+.precio-input,
+.cantidad-input {
+    width: 90px;
+    text-align: right;
+    padding: 6px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.subtotal-cell {
+    font-weight: 500;
+}
+
+.btn-delete {
+    background: none;
+    border: none;
+    color: #dc3545;
+    cursor: pointer;
+    padding: 5px;
+    font-size: 1.1em;
+    transition: color 0.3s;
+}
+
+.btn-delete:hover {
+    color: #c82333;
+}
+
+.no-products-message {
+    padding: 20px;
+    text-align: center;
+    color: #666;
+    font-style: italic;
+}
+
+/* Resumen y totales */
+.summary {
+    background-color: #f9f9f9;
+    padding: 20px;
+    border-radius: 5px;
+    border: 1px solid #eee;
+}
+
+.total-container {
+    max-width: 300px;
+    margin-left: auto;
+}
+
+.subtotal-row,
+.igv-row,
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 5px 0;
+}
+
+.total-row {
+    font-weight: bold;
+    font-size: 1.2em;
+    border-top: 1px solid #ddd;
+    padding-top: 10px;
+    margin-top: 5px;
+}
+
+/* Botones de acción */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.btn {
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s;
+}
+
+.btn.primary {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+}
+
+.btn.primary:hover {
+    background-color: #45a049;
+}
+
+.btn.secondary {
+    background-color: #f1f1f1;
+    color: #333;
+    border: 1px solid #ddd;
+}
+
+.btn.secondary:hover {
+    background-color: #e7e7e7;
+}
+
+.btn.small {
+    padding: 6px 12px;
+    font-size: 0.9em;
+}
+
+.btn.danger {
+    background-color: #f44336;
+    color: white;
+    border: none;
+}
+
+.btn.danger:hover {
+    background-color: #d32f2f;
+}
+
+/* Estilos para el modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.4);
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 50px auto;
+    padding: 0;
+    border: none;
+    width: 80%;
+    max-width: 900px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.modal-header {
+    padding: 15px 20px;
+    background-color: #f8f8f8;
+    border-bottom: 1px solid #e7e7e7;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.close {
+    color: #aaa;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close:hover,
+.close:focus {
+    color: black;
+    text-decoration: none;
+}
+
+.search-container {
+    margin-bottom: 20px;
+}
+
+#filtroProductos {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1em;
+}
+
+/* Mejoras responsivas */
+@media (max-width: 768px) {
+    .client-row {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .document-group, .name-group {
+        width: 100%;
+    }
+    
+    .productos-search-container {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .modal-content {
+        width: 95%;
+        margin: 20px auto;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+    }
+    
+    .total-container {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .table-container {
+        overflow-x: auto;
+    }
+    
+    .data-table th,
+    .data-table td {
+        min-width: 100px;
+        padding: 8px;
+    }
+    
+    .precio-input,
+    .cantidad-input {
+        width: 70px;
+    }
+}
