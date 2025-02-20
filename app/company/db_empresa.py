@@ -390,6 +390,44 @@ class DBEmpresa:
                 'total_unidades_vendidas': self.get_total_unidades_vendidas()
             }
         }
+    
+    def insertar_producto(self, producto):
+        query = """
+            INSERT INTO Productos (nombre_producto, precio_compra, precio_venta, unidades_disponibles)
+            VALUES (:nombre_producto, :precio_compra, :precio_venta, :unidades_disponibles)
+        """
+        try:
+            result = self.execute_query(query, producto)
+            return True
+        except Exception as e:
+            print(f"Error al insertar producto: {e}")
+            return False
+
+    def actualizar_producto(self, producto):
+        query = """
+            UPDATE Productos 
+            SET nombre_producto = :nombre_producto,
+                precio_compra = :precio_compra,
+                precio_venta = :precio_venta,
+                unidades_disponibles = :unidades_disponibles
+            WHERE producto_id = :producto_id
+        """
+        try:
+            result = self.execute_query(query, producto)
+            return True
+        except Exception as e:
+            print(f"Error al actualizar producto: {e}")
+            return False
+
+    def eliminar_producto(self, producto_id):
+        query = "DELETE FROM Productos WHERE producto_id = :producto_id"
+        try:
+            result = self.execute_query(query, {'producto_id': producto_id})
+            return True
+        except Exception as e:
+            print(f"Error al eliminar producto: {e}")
+            return False
+
     def comprobante_emitido(self, datos):
         return None
     

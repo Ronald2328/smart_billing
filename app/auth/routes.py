@@ -75,6 +75,105 @@ def productos():
                          data=data,
                          active_page='productos')
 
+# Ruta para agregar un nuevo producto
+@app.route('/producto/agregar', methods=['POST'])
+@login_required
+def agregar_producto():
+    try:
+        id_empresa = session.get('id_empresa')
+        empresa_db = DBEmpresa(id_empresa)
+        
+        datos = request.json
+        producto = {
+            'nombre_producto': datos['nombre_producto'],
+            'precio_compra': datos['precio_compra'],
+            'precio_venta': datos['precio_venta'],
+            'unidades_disponibles': datos['unidades_disponibles']
+        }
+        
+        resultado = empresa_db.insertar_producto(producto)
+        
+        if resultado:
+            return jsonify({
+                'status': 'success',
+                'message': 'Producto agregado correctamente',
+                'producto': resultado
+            }), 201
+        else:
+            return jsonify({
+                'status': 'error',
+                'message': 'Error al agregar el producto'
+            }), 400
+            
+    except Exception as e:
+        return jsonify({
+            'status': 'error',
+            'message': str(e)
+        }), 500
+
+# Ruta para actualizar un producto existente
+@app.route('/producto/actualizar/<int:producto_id>', methods=['PUT'])
+@login_required
+def actualizar_producto(producto_id):
+    try:
+        id_empresa = session.get('id_empresa')
+        empresa_db = DBEmpresa(id_empresa)
+        
+        datos = request.json
+        producto = {
+            'producto_id': producto_id,
+            'nombre_producto': datos['nombre_producto'],
+            'precio_compra': datos['precio_compra'],
+            'precio_venta': datos['precio_venta'],
+            'unidades_disponibles': datos['unidades_disponibles']
+        }
+        
+        resultado = empresa_db.actualizar_producto(producto)
+        
+        if resultado:
+            return jsonify({
+                'status': 'success',
+                'message': 'Producto actualizado correctamente'
+            }), 200
+        else:
+            return jsonify({
+                'status': 'error',
+                'message': 'Error al actualizar el producto'
+            }), 400
+            
+    except Exception as e:
+        return jsonify({
+            'status': 'error',
+            'message': str(e)
+        }), 500
+
+# Ruta para eliminar un producto
+@app.route('/producto/eliminar/<int:producto_id>', methods=['DELETE'])
+@login_required
+def eliminar_producto(producto_id):
+    try:
+        id_empresa = session.get('id_empresa')
+        empresa_db = DBEmpresa(id_empresa)
+        
+        resultado = empresa_db.eliminar_producto(producto_id)
+        
+        if resultado:
+            return jsonify({
+                'status': 'success',
+                'message': 'Producto eliminado correctamente'
+            }), 200
+        else:
+            return jsonify({
+                'status': 'error',
+                'message': 'Error al eliminar el producto'
+            }), 400
+            
+    except Exception as e:
+        return jsonify({
+            'status': 'error',
+            'message': str(e)
+        }), 500
+
 @app.route('/clientes', methods=['GET', 'POST'])
 @login_required
 def clientes():

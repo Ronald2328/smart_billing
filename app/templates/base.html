@@ -15,8 +15,9 @@
         <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
     {% elif request.endpoint == 'productos' %}
         <link rel="stylesheet" href="{{ url_for('static', filename='css/tables.css') }}">
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/charts.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/modals.css') }}">
     {% elif request.endpoint == 'facturas' %}
         <link rel="stylesheet" href="{{ url_for('static', filename='css/tables.css') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}">

@@ -56,6 +56,34 @@
     transform: translateY(-2px);
 }
 
+.btn-success {
+    background-color: #28a745;
+    color: white;
+}
+
+.btn-success:hover {
+    background-color: #218838;
+}
+
+.btn-danger {
+    background-color: #dc3545;
+    color: white;
+}
+
+.btn-danger:hover {
+    background-color: #c82333;
+}
+
+.btn-default {
+    background-color: #f8f9fa;
+    color: #212529;
+    border: 1px solid #ddd;
+}
+
+.btn-default:hover {
+    background-color: #e2e6ea;
+}
+
 .alert {
     background: rgba(255, 255, 255, 0.8);
     color: black;
