@@ -358,7 +358,8 @@ class DBEmpresa:
         LIMIT 1
         """
         result = self.execute_query(query, {'start_date': start_date, 'end_date': end_date})
-        return result.fetchone()[0] if result else 'N/A'
+        row = result.fetchone()
+        return row[0] if row else 'N/A'
 
     def get_total_unidades_vendidas(self) -> int:
         """
@@ -427,6 +428,201 @@ class DBEmpresa:
         except Exception as e:
             print(f"Error al eliminar producto: {e}")
             return False
+
+    def generar_numero_comprobante(self, tipo_comprobante):
+        """
+        Genera un número de comprobante único basado en el tipo y la fecha actual.
+        
+        :param tipo_comprobante: Tipo de comprobante ('BOLETA' o 'FACTURA')
+        :type tipo_comprobante: str
+        :return: Número de comprobante único
+        :rtype: str
+        """
+        fecha_actual = datetime.now()
+        prefix = "B" if tipo_comprobante == "BOLETA" else "F"
+        
+        # Obtener el último número de serie para este tipo de comprobante
+        query = """
+        SELECT MAX(SUBSTRING_INDEX(numero_comprobante, '-', -1)) as ultimo_numero
+        FROM Ventas 
+        WHERE numero_comprobante LIKE :prefix
+        """
+        result = self.execute_query(query, {'prefix': f"{prefix}%"})
+        row = result.fetchone()
+        
+        ultimo_numero = 0
+        if row and row[0] is not None:  # Verificamos explícitamente si el valor es None
+            try:
+                ultimo_numero = int(row[0])
+            except (ValueError, TypeError):
+                # Si hay algún error al convertir a entero, comenzamos desde 0
+                ultimo_numero = 0
+        
+        nuevo_numero = ultimo_numero + 1
+        
+        # Formato: B/F-YYYYMMDD-00001
+        numero_comprobante = f"{prefix}-{fecha_actual.strftime('%Y%m%d')}-{nuevo_numero:05d}"
+        
+        return numero_comprobante
+
+    def guardar_comprobante(self, datos):
+        """
+        Guarda un nuevo comprobante de venta y sus detalles.
+        
+        :param datos: Datos del comprobante a guardar
+        :type datos: dict
+        :return: Resultado de la operación
+        :rtype: dict
+        """
+        try:
+            # Iniciar transacción
+            with self.pool.begin() as conn:
+                # 1. Obtener o crear cliente
+                cliente_id = None
+                if datos.get('cliente'):
+                    if datos['tipo_comprobante'] == 'FACTURA':
+                        # Para facturas, buscar o crear cliente por RUC
+                        query_cliente = """
+                        SELECT cliente_id FROM Clientes WHERE ruc = :ruc LIMIT 1
+                        """
+                        result = conn.execute(sqlalchemy.text(query_cliente), 
+                                            {'ruc': datos['cliente'].get('ruc')})
+                        cliente_row = result.fetchone()
+                        
+                        if cliente_row:
+                            cliente_id = cliente_row[0]
+                        else:
+                            # Crear nuevo cliente empresa
+                            query_insert_cliente = """
+                            INSERT INTO Clientes (nombre, ruc, tipo_cliente, ultima_compra)
+                            VALUES (:nombre, :ruc, 'EMPRESA', :fecha)
+                            """
+                            result = conn.execute(sqlalchemy.text(query_insert_cliente), {
+                                'nombre': datos['cliente'].get('nombre'),
+                                'ruc': datos['cliente'].get('ruc'),
+                                'fecha': datetime.now().date()
+                            })
+                            cliente_id = result.lastrowid
+                    else:
+                        # Para boletas, buscar o crear cliente por DNI
+                        if datos['cliente'].get('dni'):
+                            query_cliente = """
+                            SELECT cliente_id FROM Clientes WHERE dni = :dni LIMIT 1
+                            """
+                            result = conn.execute(sqlalchemy.text(query_cliente), 
+                                                {'dni': datos['cliente'].get('dni')})
+                            cliente_row = result.fetchone()
+                            
+                            if cliente_row:
+                                cliente_id = cliente_row[0]
+                            else:
+                                # Crear nuevo cliente persona
+                                query_insert_cliente = """
+                                INSERT INTO Clientes (nombre, dni, tipo_cliente, ultima_compra)
+                                VALUES (:nombre, :dni, 'PERSONA', :fecha)
+                                """
+                                result = conn.execute(sqlalchemy.text(query_insert_cliente), {
+                                    'nombre': datos['cliente'].get('nombre'),
+                                    'dni': datos['cliente'].get('dni'),
+                                    'fecha': datetime.now().date()
+                                })
+                                cliente_id = result.lastrowid
+                
+                # 2. Generar número de comprobante
+                numero_comprobante = self.generar_numero_comprobante(datos['tipo_comprobante'])
+                
+                # 3. Insertar venta
+                query_venta = """
+                INSERT INTO Ventas (
+                    fecha_venta, 
+                    numero_comprobante, 
+                    cliente_id, 
+                    monto_total, 
+                    cantidad_total_unidades,
+                    url_comprobante
+                ) VALUES (
+                    :fecha_venta,
+                    :numero_comprobante,
+                    :cliente_id,
+                    :monto_total,
+                    :cantidad_total_unidades,
+                    :url_comprobante
+                )
+                """
+                
+                total_unidades = sum(item.get('cantidad', 0) for item in datos.get('productos', []))
+                
+                result = conn.execute(sqlalchemy.text(query_venta), {
+                    'fecha_venta': datetime.now().date(),
+                    'numero_comprobante': numero_comprobante,
+                    'cliente_id': cliente_id,
+                    'monto_total': datos.get('total', 0),
+                    'cantidad_total_unidades': total_unidades,
+                    'url_comprobante': f"/comprobantes/{numero_comprobante}.pdf"
+                })
+                
+                venta_id = result.lastrowid
+                
+                # 4. Insertar detalles de venta (productos)
+                if datos.get('productos'):
+                    for producto in datos['productos']:
+                        query_detalle = """
+                        INSERT INTO Venta_Producto (
+                            venta_id,
+                            producto_id,
+                            cantidad_producto,
+                            precio_venta
+                        ) VALUES (
+                            :venta_id,
+                            :producto_id,
+                            :cantidad_producto,
+                            :precio_venta
+                        )
+                        """
+                        
+                        conn.execute(sqlalchemy.text(query_detalle), {
+                            'venta_id': venta_id,
+                            'producto_id': producto['id'],
+                            'cantidad_producto': producto['cantidad'],
+                            'precio_venta': producto['precio_unitario']
+                        })
+                        
+                        # 5. Actualizar stock de productos
+                        query_update_stock = """
+                        UPDATE Productos
+                        SET unidades_disponibles = unidades_disponibles - :cantidad
+                        WHERE producto_id = :producto_id
+                        """
+                        
+                        conn.execute(sqlalchemy.text(query_update_stock), {
+                            'cantidad': producto['cantidad'],
+                            'producto_id': producto['id']
+                        })
+                
+                # Actualizar última compra del cliente
+                if cliente_id:
+                    query_update_cliente = """
+                    UPDATE Clientes
+                    SET ultima_compra = :fecha
+                    WHERE cliente_id = :cliente_id
+                    """
+                    
+                    conn.execute(sqlalchemy.text(query_update_cliente), {
+                        'fecha': datetime.now().date(),
+                        'cliente_id': cliente_id
+                    })
+                    
+            return {'success': True, 'comprobante_id': venta_id, 'numero_comprobante': numero_comprobante}
+            
+        except Exception as e:
+            print(f"Error al guardar comprobante: {e}")
+            return {'success': False, 'mensaje': f"Error al guardar comprobante: {str(e)}"}
+
+    def comprobante_emitido(self, datos):
+        """
+        Método de compatibilidad - redirige a guardar_comprobante
+        """
+        return self.guardar_comprobante(datos)
 
     def comprobante_emitido(self, datos):
         return None

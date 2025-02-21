@@ -205,16 +205,13 @@ def emitir_comprobante():
     empresa_db = DBEmpresa(id_empresa)
     
     if request.method == 'POST':
-        # Recibir los datos JSON del formulario
         datos = request.json
-        
-        # Llamar a la función para guardar el comprobante
-        resultado = empresa_db.comprobante_emitido(datos)
-        
-        # Retornar respuesta JSON
-        return jsonify({'success': True, 'mensaje': 'Comprobante emitido correctamente'})
+        resultado = empresa_db.guardar_comprobante(datos)
+        if resultado.get('success'):
+            return jsonify({'success': True, 'mensaje': 'Comprobante emitido correctamente', 'comprobante_id': resultado.get('comprobante_id')})
+        else:
+            return jsonify({'success': False, 'mensaje': resultado.get('mensaje', 'Error al emitir comprobante')})
     
-    # Para solicitudes GET, mostrar el formulario
     data = empresa_db.get_productos()
     
     return render_template('emitir_comprobante.html',
