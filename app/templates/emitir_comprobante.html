@@ -10,18 +10,20 @@
         <h3 class="card-title">Emisión de Comprobante</h3>
     </div>
     <div class="card-body">
-        <form id="comprobanteForm" method="POST" onsubmit="return submitComprobante()">
+        <form id="comprobanteForm" method="POST" action="/emitir_comprobante">
             <div class="form-section">
                 <h4>Tipo de Comprobante</h4>
-                <div class="toggle-container">
-                    <label class="toggle">
-                        <input type="checkbox" id="tipoComprobante" name="tipo_comprobante" onchange="toggleComprobanteTipo()">
-                        <span class="slider"></span>
-                        <span class="toggle-label" id="comprobanteLabel">Boleta</span>
+                <div class="radio-container">
+                    <label>
+                        <input type="radio" name="tipo_comprobante" value="Boleta" checked onchange="toggleComprobanteTipo()">
+                        Boleta
+                    </label>
+                    <label>
+                        <input type="radio" name="tipo_comprobante" value="Factura" onchange="toggleComprobanteTipo()">
+                        Factura
                     </label>
                 </div>
             </div>
-
             <div class="form-section">
                 <h4>Datos del Cliente</h4>
                 <div class="client-data-table">
@@ -33,7 +35,7 @@
                             </div>
                             <div id="rucGroup" class="hidden">
                                 <label for="ruc">RUC:</label>
-                                <input type="text" id="ruc" name="ruc" maxlength="11" pattern="[0-9]{11}" title="Ingrese 11 dígitos" required>
+                                <input type="text" id="ruc" name="ruc" maxlength="11" pattern="[0-9]{11}" title="Ingrese 11 dígitos">
                             </div>
                         </div>
                         <div class="name-group">
@@ -43,7 +45,6 @@
                     </div>
                 </div>
             </div>
-
             <div class="form-section">
                 <h4>Productos</h4>
                 <div class="productos-search-container">
@@ -56,7 +57,6 @@
                     </div>
                     <button type="button" id="verTodosBtn" class="btn secondary" onclick="mostrarTodosProductos()">Ver Todos</button>
                 </div>
-
                 <div class="table-container">
                     <table class="data-table" id="tablaProductos">
                         <thead>
@@ -77,7 +77,6 @@
                     </div>
                 </div>
             </div>
-
             <div class="form-section summary">
                 <div class="total-container">
                     <div class="subtotal-row">
@@ -94,9 +93,8 @@
                     </div>
                 </div>
             </div>
-
             <div class="form-actions">
-                <button type="submit" class="btn primary">Emitir Comprobante</button>
+                <button type="button" class="btn primary" id="emitirComprobanteBtn" onclick="submitComprobante()">Emitir Comprobante</button>
                 <button type="button" class="btn secondary" onclick="limpiarFormulario()">Cancelar</button>
             </div>
         </form>
@@ -131,12 +129,11 @@
                             <td>S/ {{ producto.precio_venta }}</td>
                             <td>{{ producto.unidades_disponibles | int }}</td>
                             <td>
-                                <button type="button" class="btn small primary" 
-                                        onclick="seleccionarProducto('{{ producto.producto_id }}', 
-                                                                   '{{ producto.nombre_producto }}', 
+                                <button type="button" class="btn small primary"
+                                        onclick="seleccionarProducto('{{ producto.producto_id }}',
+                                                                   '{{ producto.nombre_producto }}',
                                                                    '{{ producto.precio_venta }}',
                                                                    '{{ producto.unidades_disponibles }}')">
-
                                     Seleccionar
                                 </button>
                             </td>
@@ -149,6 +146,16 @@
     </div>
 </div>
 
+<!-- Modal de Confirmación -->
+<div id="modalConfirmacion" class="modal-confirmacion">
+    <div class="modal-confirmacion-content">
+        <h3>Confirmación</h3>
+        <p>¿Está seguro de que desea emitir el comprobante?</p>
+        <button class="btn btn-primary" onclick="confirmarEnvio()">Confirmar</button>
+        <button class="btn btn-secondary" onclick="cerrarModalConfirmacion()">Cancelar</button>
+        <span class="close-modal" onclick="cerrarModalConfirmacion()">&times;</span>
+    </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}

@@ -71,7 +71,7 @@
             <tbody>
                 {% for cliente in data.clientes %}
                 <tr>
-                    <td>{{ cliente.cliente_id }}</td>
+                    <td>{{ cliente.cliente_id | int }}</td>
                     <td>
                         {% if cliente.dni %}
                             {{ cliente.dni }}
@@ -94,7 +94,7 @@
                             No disponible
                         {% endif %}
                     </td>
-                    <td>S/ {{ cliente.total_compras }}</td>
+                    <td>{{ cliente.total_compras | int }}</td>
                 </tr>
                 {% endfor %}
             </tbody>

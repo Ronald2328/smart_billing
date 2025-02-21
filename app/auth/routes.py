@@ -205,19 +205,39 @@ def emitir_comprobante():
     empresa_db = DBEmpresa(id_empresa)
     
     if request.method == 'POST':
-        datos = request.json
-        resultado = empresa_db.guardar_comprobante(datos)
-        if resultado.get('success'):
-            return jsonify({'success': True, 'mensaje': 'Comprobante emitido correctamente', 'comprobante_id': resultado.get('comprobante_id')})
-        else:
-            return jsonify({'success': False, 'mensaje': resultado.get('mensaje', 'Error al emitir comprobante')})
+        try:
+            # Obtener los datos enviados desde el frontend
+            datos = request.get_json()
+            
+            # Procesar el comprobante usando la función comprobante_emitido
+            resultado = empresa_db.comprobante_emitido(datos)
+            
+            if resultado['success']:
+                # Redirigir al frontend con el ID del comprobante
+                return jsonify({
+                    'success': True,
+                    'mensaje': resultado['mensaje'],
+                    'comprobante_id': resultado.get('venta_id')  # Ajusta según tu estructura
+                }), 200
+            else:
+                return jsonify({
+                    'success': False,
+                    'mensaje': resultado['mensaje']
+                }), 500
+        
+        except Exception as e:
+            # Manejar errores generales
+            return jsonify({
+                'success': False,
+                'mensaje': f'Error interno del servidor: {str(e)}'
+            }), 500
     
-    data = empresa_db.get_productos()
-    
+    # Si es GET, mostrar el formulario
+    data = empresa_db.get_productos()  # Obtener productos para mostrar en el formulario
     return render_template('emitir_comprobante.html',
-                         username=session['username'],
-                         data=data,
-                         active_page='emitir_comprobante')
+                           username=session['username'],
+                           data=data,
+                           active_page='emitir_comprobante')
 
 @app.route('/comprobante_emitido', methods=['GET', 'POST'])
 @login_required
