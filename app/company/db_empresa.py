@@ -210,7 +210,7 @@ class DBEmpresa:
         
         :return: Diccionario conteniendo registros de productos
         """
-        query = "SELECT * FROM Productos"
+        query = "SELECT * FROM Productos WHERE activo = 1"
         try:
             result = self.execute_query(query)
             return {'productos': [self.convert_decimal_to_float(dict(row._mapping)) for row in result]}
@@ -372,9 +372,14 @@ class DBEmpresa:
         }
     
     def insertar_producto(self, producto):
+        """
+        Inserta un nuevo producto en la base de datos.
+
+        :param producto: Datos del producto a insertar
+        """
         query = """
-            INSERT INTO Productos (nombre_producto, precio_compra, precio_venta, unidades_disponibles)
-            VALUES (:nombre_producto, :precio_compra, :precio_venta, :unidades_disponibles)
+            INSERT INTO Productos (nombre_producto, precio_compra, precio_venta, unidades_disponibles, activo)
+            VALUES (:nombre_producto, :precio_compra, :precio_venta, :unidades_disponibles, TRUE)
         """
         try:
             result = self.execute_query(query, producto)
@@ -384,6 +389,11 @@ class DBEmpresa:
             return False
 
     def actualizar_producto(self, producto):
+        """
+        Actualiza un producto existente en la base de datos.
+        
+        :param producto: Datos del producto a actualizar
+        """
         query = """
             UPDATE Productos 
             SET nombre_producto = :nombre_producto,
@@ -400,12 +410,17 @@ class DBEmpresa:
             return False
 
     def eliminar_producto(self, producto_id):
-        query = "DELETE FROM Productos WHERE producto_id = :producto_id"
+        """
+        Marca un producto como inactivo en lugar de eliminarlo.
+
+        :param producto_id: ID del producto a desactivar
+        """
+        query = "UPDATE Productos SET activo = FALSE WHERE producto_id = :producto_id"
         try:
-            result = self.execute_query(query, {'producto_id': producto_id})
+            self.execute_query(query, {'producto_id': producto_id})
             return True
         except Exception as e:
-            print(f"Error al eliminar producto: {e}")
+            print(f"Error al desactivar producto: {e}")
             return False
 
     def generar_numero_comprobante(self, tipo_comprobante):

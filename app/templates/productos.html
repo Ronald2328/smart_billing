@@ -16,7 +16,7 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>ID</th>
+                    <th>#</th>
                     <th>Producto</th>
                     <th>Precio de compra</th>
                     <th>Precio de venta</th>
@@ -26,8 +26,8 @@
             </thead>
             <tbody>
                 {% for producto in data.productos %}
-                <tr data-id="{{ producto.producto_id }}">
-                    <td>{{ producto.producto_id | int}}</td>
+                <tr>
+                    <td>{{ loop.index }}</td>
                     <td>{{ producto.nombre_producto }}</td>
                     <td>S/ {{ producto.precio_compra }}</td>
                     <td>S/ {{ producto.precio_venta }}</td>
@@ -44,27 +44,6 @@
                 {% endfor %}
             </tbody>
         </table>
-    </div>
-</div>
-
-<div class="chart-container">
-    <div class="chart-box">
-        <h3 class="chart-title">Top 10 Productos por Stock</h3>
-        <div class="chart-wrapper">
-            <canvas id="stockChart"></canvas>
-        </div>
-    </div>
-    <div class="chart-box">
-        <h3 class="chart-title">Top 10 Productos por Margen de Ganancia</h3>
-        <div class="chart-wrapper">
-            <canvas id="margenChart"></canvas>
-        </div>
-    </div>
-    <div class="chart-box">
-        <h3 class="chart-title">Productos con Stock Crítico</h3>
-        <div class="chart-wrapper">
-            <canvas id="stockCriticoChart"></canvas>
-        </div>
     </div>
 </div>
 
@@ -124,15 +103,9 @@
 {% block page_js %}
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script type="module">
-        import { initProductoCharts } from "{{ url_for('static', filename='js/productoCharts.js') }}";
-
         document.addEventListener('DOMContentLoaded', function() {
             // Inicializar CRUD de productos primero
             initProductoCRUD();
-            
-            // Luego inicializar gráficos
-            const productos = JSON.parse('{{ data.productos|tojson|safe }}');
-            initProductoCharts(productos);
         });
         
         // Función para inicializar el CRUD de productos
