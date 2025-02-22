@@ -43,6 +43,46 @@ class DBEmpresa:
             print(f"Error initializing database connection: {e}")
             raise
 
+    def get_ruc(self) -> str:
+        """
+        Obtiene el RUC de la empresa desde la configuración.
+        
+        :return: Número de RUC de la empresa
+        """
+        return self.config.get('RUC')
+    
+    def get_nombre(self) -> str:
+        """
+        Obtiene el nombre de la empresa desde la configuración.
+        
+        :return: Nombre de la empresa
+        """
+        return self.config.get('Nombre_Empresa')
+    
+    def get_direccion(self) -> str:
+        """
+        Obtiene la dirección de la empresa desde la configuración.
+        
+        :return: Dirección de la empresa
+        """
+        return self.config.get('Direccion_Empresa')
+    
+    def get_telefono(self) -> str:
+        """
+        Obtiene el teléfono de la empresa desde la configuración.
+        
+        :return: Número de teléfono de la empresa
+        """
+        return self.config.get('Telefono_Empresa')
+    
+    def get_email(self) -> str:
+        """
+        Obtiene el correo electrónico de la empresa desde la configuración.
+        
+        :return: Dirección de correo electrónico de la empresa
+        """
+        return self.config.get('Email_Empresa')
+
     def getconn(self) -> pymysql.connections.Connection:
         """
         Crea una nueva conexión a la base de datos.
@@ -202,6 +242,21 @@ class DBEmpresa:
             return {'clientes': [self.convert_decimal_to_float(dict(row._mapping)) for row in result]}
         except Exception as e:
             print(f"Error retrieving clients: {e}")
+            return {}
+    
+    def get_cliente_por_id(self, cliente_id: int) -> Dict[str, Any]:
+        """
+        Recupera un cliente por su ID.
+        
+        :param cliente_id: ID del cliente a buscar
+        :return: Diccionario con los datos del cliente
+        """
+        query = "SELECT * FROM Clientes WHERE cliente_id = :cliente_id"
+        try:
+            result = self.execute_query(query, {'cliente_id': cliente_id})
+            return {'cliente': self.convert_decimal_to_float(dict(result.fetchone()._mapping))}
+        except Exception as e:
+            print(f"Error retrieving client: {e}")
             return {}
 
     def get_productos(self) -> Dict[str, Any]:
@@ -701,6 +756,21 @@ class DBEmpresa:
                 'mensaje': f"Error al emitir el comprobante: {str(e)}"
             }
     
+    def get_VistaDetallesVentas(self, venta_id: int) -> Dict[str, Any]:
+        """
+        Obtiene los detalles de una venta específica.
+        
+        :param venta_id: ID de la venta a consultar
+        :return: Diccionario con los detalles de la venta
+        """
+        query ="SELECT * FROM VistaDetallesVentas WHERE venta_id = :venta_id"
+        try:
+            result = self.execute_query(query, {'venta_id': venta_id})
+            return {'detalles_venta': [self.convert_decimal_to_float(dict(row._mapping)) for row in result]}
+        except Exception as e:
+            print(f"Error al obtener los detalles de la venta: {e}")
+            return {}
+
     def close(self):
         """Cierra las conexiones de base de datos y libera el pool de conexiones."""
         if hasattr(self, 'pool'):

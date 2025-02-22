@@ -45,7 +45,7 @@
                     <th>ID cliente</th>
                     <th>Unidades compradas</th>
                     <th>Monto</th>
-                    <th>URL</th>
+                    <th>PDF</th>
                 </tr>
             </thead>
             <tbody>
@@ -64,8 +64,9 @@
                     <td>{{ venta.cantidad_total_unidades | int }}</td>
                     <td>{{ venta.monto_total }}</td>
                     <td>
-                        <a href="{{ venta.url_comprobante }}" target="_blank">
-                            <i class="fas fa-file-alt" style="font-size: 1.5rem; color: #2563eb;"></i> 
+                        <!-- Enlace para generar PDF con el ícono -->
+                        <a href="{{ url_for('generar_pdf', numero_comprobante=venta.numero_comprobante) }}" target="_blank">
+                            <i class="fas fa-file-alt" style="font-size: 1.5rem; color: #2563eb;"></i>
                         </a>
                     </td>
                 </tr>

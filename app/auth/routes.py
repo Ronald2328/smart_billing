@@ -1,9 +1,11 @@
-from flask import jsonify, render_template, request, redirect, url_for, flash, session
+from flask import jsonify, render_template, request, redirect, url_for, abort, session, send_file
 from functools import wraps
 from app import app
 from app.company.db_empresa import DBEmpresa
 from app.company.db_main import DBMain
 from app.chatbot.chatbot import ChatProcessor
+from app.generar_pdf.generar_pdf import consultar_venta_por_id, generar_factura_pdf
+import json
 
 app.secret_key = 'novadatapiura2025'
 
@@ -259,6 +261,26 @@ def comprobante_emitido():
                            username=session['username'],
                            data=data,
                            active_page='comprobante_emitido')
+
+@app.route('/generar_pdf/<string:numero_comprobante>', methods=['GET'])
+@login_required
+def generar_pdf(numero_comprobante):
+    id_empresa = session.get('id_empresa')
+    data = consultar_venta_por_id(numero_comprobante, id_empresa)
+    data_dict = json.loads(data)
+
+    if "error" in data_dict:
+        abort(404, description=data_dict["error"])
+
+    # Generar el PDF
+    pdf_buffer = generar_factura_pdf(data_dict)
+    
+    # Retornar el PDF como respuesta
+    return send_file(
+        pdf_buffer,
+        mimetype='application/pdf',
+        download_name=f"factura_{numero_comprobante}.pdf"
+    )
 
 @app.route('/chatbot', methods=['GET', 'POST'])
 @login_required

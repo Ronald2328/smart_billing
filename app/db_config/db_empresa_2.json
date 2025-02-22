@@ -2,5 +2,10 @@
     "instance_connection_name": "novadata-449321:us-central1:novadata-2025",
     "user": "root",
     "password": "cc%4sj/H;#S2m{)|",
-    "database": "empresa_2"
+    "database": "empresa_2",
+    "RUC": "1234567890",
+    "Nombre_Empresa": "Empresa 2",
+    "Direccion_Empresa": "Direccion 2",
+    "Telefono_Empresa": "123456789",
+    "Email_Empresa": "prueba@gmail.com"
 }
