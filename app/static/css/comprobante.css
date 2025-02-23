@@ -156,6 +156,8 @@ input:checked + .slider:before {
     border: 1px solid #eee;
     border-radius: 5px;
     overflow-x: auto;
+    max-height: 500px;
+    overflow-y: auto;
 }
 
 .data-table {
@@ -314,6 +316,7 @@ input:checked + .slider:before {
     background-color: rgba(0, 0, 0, 0.5); 
     justify-content: center; 
     align-items: center; 
+    overflow: auto; /* Asegura que el modal pueda desplazarse si es necesario */
 }
 
 .modal-content {
@@ -325,6 +328,7 @@ input:checked + .slider:before {
     width: 90%; 
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
     margin: auto; 
+    overflow-y: auto; /* Agrega desplazamiento vertical si es necesario */
 }
 
 .modal-header {

@@ -77,6 +77,18 @@
                     </div>
                 </div>
             </div>
+            <table style="display: none;">
+                <tbody id="productosIniciales">
+                    {% for producto in data.productos %}
+                    <tr data-id="{{ producto.producto_id }}" data-nombre="{{ producto.nombre_producto }}" data-precio="{{ producto.precio_venta }}" data-stock="{{ producto.unidades_disponibles }}">
+                        <td>{{ producto.producto_id }}</td>
+                        <td>{{ producto.nombre_producto }}</td>
+                        <td>{{ producto.precio_venta }}</td>
+                        <td>{{ producto.unidades_disponibles }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
             <div class="form-section summary">
                 <div class="total-container">
                     <div class="subtotal-row">
@@ -116,10 +128,10 @@
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>Producto</th>
-                            <th>Precio</th>
-                            <th>Stock</th>
-                            <th>Acción</th>
+                            <th style="width: 45%;">Producto</th>
+                            <th style="width: 20%;">Precio</th>
+                            <th style="width: 15%;">Stock</th>
+                            <th style="width: 20%;">Acción</th>
                         </tr>
                     </thead>
                     <tbody id="listaProductosModal">

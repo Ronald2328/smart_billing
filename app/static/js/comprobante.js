@@ -4,8 +4,14 @@ let productosSeleccionados = [];
 
 // Inicialización cuando el DOM está listo
 document.addEventListener('DOMContentLoaded', function () {
-    // Obtener productos del template
-    productosDisponibles = window.productosIniciales || [];
+    // Leer productos desde el tbody oculto
+    const tbodyProductos = document.getElementById('productosIniciales');
+    productosDisponibles = Array.from(tbodyProductos.rows).map(row => ({
+        id: row.dataset.id,
+        nombre: row.dataset.nombre,
+        precio: parseFloat(row.dataset.precio),
+        stock: parseInt(row.dataset.stock)
+    }));
 
     // Inicializar componentes
     toggleComprobanteTipo();
@@ -54,7 +60,7 @@ function toggleComprobanteTipo() {
     }
 }
 
-// Función para buscar productos
+// Función para buscar productos con lógica mejorada
 function buscarProductos() {
     const busqueda = document.getElementById('buscarProducto').value.toLowerCase();
     const sugerencias = document.getElementById('sugerenciasProductos');
@@ -66,9 +72,27 @@ function buscarProductos() {
         return;
     }
 
-    const coincidencias = productosDisponibles.filter(producto =>
-        producto.nombre.toLowerCase().includes(busqueda)
-    );
+    // Dividir la consulta del usuario en palabras clave
+    const palabrasBusqueda = busqueda
+        .replace(/[-:.,/]/g, ' ') // Eliminar caracteres especiales
+        .split(/\s+/) // Dividir por espacios
+        .filter(palabra => palabra.trim().length > 0); // Filtrar palabras vacías
+
+    // Filtrar productos basados en coincidencias de palabras clave
+    const coincidencias = productosDisponibles
+        .map(producto => {
+            const nombreProducto = producto.nombre.toLowerCase().replace(/[-:.,/]/g, ' ');
+            const palabrasProducto = nombreProducto.split(/\s+/);
+
+            // Contar cuántas palabras de la búsqueda coinciden con el nombre del producto
+            const coincidenciasPalabras = palabrasBusqueda.filter(palabra =>
+                palabrasProducto.some(p => p.includes(palabra))
+            ).length;
+
+            return { ...producto, coincidenciasPalabras };
+        })
+        .filter(producto => producto.coincidenciasPalabras > 0) // Solo productos con coincidencias
+        .sort((a, b) => b.coincidenciasPalabras - a.coincidenciasPalabras); // Ordenar por relevancia
 
     if (coincidencias.length > 0) {
         sugerencias.style.display = 'block';
@@ -77,13 +101,16 @@ function buscarProductos() {
             const item = document.createElement('div');
             item.className = 'sugerencia-item';
             item.innerHTML = `
-                ${producto.nombre}   S/ ${parseFloat(producto.precio).toFixed(2)}
+                ${producto.nombre} - S/ ${parseFloat(producto.precio).toFixed(2)}
             `;
-            item.onclick = function () {
+
+            // Usar una función anónima para capturar el contexto del producto actual
+            item.onclick = () => {
                 seleccionarProducto(producto.id, producto.nombre, producto.precio, producto.stock);
                 document.getElementById('buscarProducto').value = '';
                 sugerencias.style.display = 'none';
             };
+
             sugerencias.appendChild(item);
         });
     } else {
@@ -112,15 +139,19 @@ function filtrarProductosModal() {
 
 // Función para seleccionar un producto
 function seleccionarProducto(id, nombre, precio, stock) {
+    // Buscar si el producto ya existe en la lista por su ID
     const productoExistente = productosSeleccionados.find(p => p.id === id);
 
     if (productoExistente) {
-        if (productoExistente.cantidad < stock) {
+        // Incrementar la cantidad si hay suficiente stock
+        if (productoExistente.cantidad < parseInt(stock)) {
             productoExistente.cantidad++;
         } else {
             alert(`No hay más unidades disponibles en stock (máximo: ${stock})`);
+            return;
         }
     } else {
+        // Agregar el producto si no existe en la lista
         productosSeleccionados.push({
             id: id,
             nombre: nombre,
@@ -130,8 +161,11 @@ function seleccionarProducto(id, nombre, precio, stock) {
         });
     }
 
+    // Actualizar la tabla de productos y los totales
     actualizarTablaProductos();
     calcularTotales();
+
+    // Cerrar el modal si está abierto
     cerrarModal();
 }
 
@@ -154,10 +188,12 @@ function actualizarTablaProductos() {
 
         tr.innerHTML = `
             <td>${producto.nombre}</td>
-            <td><input type="text" value="${parseFloat(producto.precio).toFixed(2)}" onchange="actualizarPrecioProducto(${index}, this.value)"></td>
-            <td><input type="number" value="${producto.cantidad}" min="1" onchange="actualizarCantidadProducto(${index}, this.value)"></td>
+            <td>S/ ${parseFloat(producto.precio).toFixed(2)}</td>
+            <td>
+                <input type="number" class="cantidad-input" value="${producto.cantidad}" min="1" max="${producto.stock}" onchange="actualizarCantidadProducto(${index}, this.value)">
+            </td>
             <td>S/ ${(producto.precio * producto.cantidad).toFixed(2)}</td>
-            <td><button type="button" class="btn small danger" onclick="eliminarProducto(${index})">Eliminar</button></td>
+            <td><button class="btn danger" onclick="eliminarProducto(${index})">Eliminar</button></td>
         `;
 
         tbody.appendChild(tr);
@@ -166,16 +202,9 @@ function actualizarTablaProductos() {
     calcularTotales();
 }
 
-// Función para actualizar el precio de un producto
-function actualizarPrecioProducto(index, nuevoPrecio) {
-    nuevoPrecio = parseFloat(nuevoPrecio);
-
-    if (nuevoPrecio > 0) {
-        productosSeleccionados[index].precio = nuevoPrecio;
-    } else {
-        alert('El precio debe ser mayor a cero.');
-    }
-
+// Función para eliminar un producto
+function eliminarProducto(index) {
+    productosSeleccionados.splice(index, 1);
     actualizarTablaProductos();
     calcularTotales();
 }
@@ -183,22 +212,17 @@ function actualizarPrecioProducto(index, nuevoPrecio) {
 // Función para actualizar la cantidad de un producto
 function actualizarCantidadProducto(index, nuevaCantidad) {
     nuevaCantidad = parseInt(nuevaCantidad);
-    const maxStock = productosSeleccionados[index].stock;
+    const producto = productosSeleccionados[index];
+    const maxStock = producto.stock;
 
     if (nuevaCantidad > 0 && nuevaCantidad <= maxStock) {
-        productosSeleccionados[index].cantidad = nuevaCantidad;
+        producto.cantidad = nuevaCantidad;
     } else {
-        productosSeleccionados[index].cantidad = 1;
-        alert(`Solo hay ${maxStock} unidades disponibles en stock.`);
+        alert(`La cantidad debe estar entre 1 y ${maxStock}`);
+        return;
     }
 
-    actualizarTablaProductos();
-    calcularTotales();
-}
-
-// Función para eliminar un producto
-function eliminarProducto(index) {
-    productosSeleccionados.splice(index, 1);
+    // Actualizar la tabla de productos y los totales
     actualizarTablaProductos();
     calcularTotales();
 }
@@ -250,54 +274,10 @@ function submitComprobante() {
         nombre: document.getElementById('nombreCliente').value
     };
 
-    if (tipoComprobante === 'Factura') {
-        if (!cliente.numero_documento) {
-            alert('Para emitir una Factura, debe completar el RUC');
-            return false;
-        }
+    if (tipoComprobante === 'Factura' && !cliente.numero_documento) {
+        alert('Para emitir una Factura, debe completar el RUC');
+        return false;
     }
-
-    mostrarModalConfirmacion();
-}
-
-// Función para mostrar el modal de confirmación
-function mostrarModalConfirmacion() {
-    document.getElementById('modalConfirmacion').style.display = 'flex';
-}
-
-// Función para cerrar el modal de confirmación
-function cerrarModalConfirmacion() {
-    document.getElementById('modalConfirmacion').style.display = 'none';
-}
-
-// Función para confirmar el envío del formulario
-function confirmarEnvio() {
-    // Ocultar el modal
-    cerrarModalConfirmacion();
-
-    // Procesar el envío del formulario
-    submitComprobanteFinal();
-}
-
-// Función para enviar el formulario finalmente
-function submitComprobanteFinal() {
-    const tipoComprobante = document.querySelector('input[name="tipo_comprobante"]:checked').value;
-    const cliente = {
-        tipo_documento: tipoComprobante === 'Factura' ? 'RUC' : 'DNI',
-        numero_documento: tipoComprobante === 'Factura'
-            ? document.getElementById('ruc').value
-            : document.getElementById('dni').value,
-        nombre: document.getElementById('nombreCliente').value
-    };
-
-    let subtotalValue = 0;
-    productosSeleccionados.forEach(producto => {
-        subtotalValue += producto.precio * producto.cantidad;
-    });
-
-    const totalConIgv = subtotalValue;
-    const igvValue = totalConIgv - (totalConIgv / 1.18);
-    const subtotalSinIgv = totalConIgv - igvValue;
 
     const datosComprobante = {
         tipo_comprobante: tipoComprobante,
@@ -309,9 +289,9 @@ function submitComprobanteFinal() {
             cantidad: p.cantidad,
             subtotal: p.precio * p.cantidad
         })),
-        subtotal: subtotalSinIgv,
-        igv: igvValue,
-        total: totalConIgv
+        subtotal: parseFloat(document.getElementById('subtotal').textContent.replace('S/ ', '')),
+        igv: parseFloat(document.getElementById('igv').textContent.replace('S/ ', '')),
+        total: parseFloat(document.getElementById('total').textContent.replace('S/ ', ''))
     };
 
     // Enviar datos al backend
