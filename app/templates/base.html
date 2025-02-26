@@ -13,7 +13,7 @@
     <!-- Cargar CSS según el módulo actual -->
     {% if request.endpoint == 'dashboard' %}
         <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
-    {% elif request.endpoint == 'productos' %}
+    {% elif request.endpoint == 'productos' or request.endpoint == 'trabajadores' %}
         <link rel="stylesheet" href="{{ url_for('static', filename='css/tables.css') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/charts.css') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">

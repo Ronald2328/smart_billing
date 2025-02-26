@@ -177,7 +177,7 @@ class DBEmpresa:
         if conditions:
             query += " WHERE " + " AND ".join(conditions)
 
-        query += " ORDER BY fecha_venta DESC"
+        query += " ORDER BY numero_comprobante DESC"
 
         if not conditions:
             query += " LIMIT 100"
@@ -331,6 +331,256 @@ class DBEmpresa:
         except Exception as e:
             print(f"Error retrieving distribution: {e}")
             return {}
+        
+    def get_trabajador(self, trabajador_id) -> Dict[str, Any]:
+
+        query = "SELECT * FROM Trabajadores WHERE trabajador_id = :trabajador_id"
+        try:
+            result = self.execute_query(query, {'trabajador_id': trabajador_id})
+            return {'trabajador': [self.convert_decimal_to_float(dict(row._mapping)) for row in result]}
+        except Exception as e:
+            print(f"Error retrieving workers: {e}")
+            return {}
+
+    def get_trabajadores(self) -> Dict[str, Any]:
+        """
+        Recupera registros de trabajadores junto con su asistencia del día actual.
+        
+        :return: Diccionario conteniendo registros de trabajadores
+        """
+        # Obtenemos la fecha actual para verificar asistencia
+        fecha_actual = datetime.today()
+        
+        query = """
+        SELECT t.*, 
+               a.asistencia_id, 
+               a.fecha, 
+               a.hora_entrada, 
+               a.hora_salida 
+        FROM Trabajadores t
+        LEFT JOIN Asistencia_Trabajadores a ON t.trabajador_id = a.trabajador_id 
+                                            AND a.fecha = :fecha_actual
+        ORDER BY t.nombre
+        """
+        
+        try:
+            result = self.execute_query(query, {'fecha_actual': fecha_actual})
+            trabajadores = []
+            
+            for row in result:
+                trabajador = self.convert_decimal_to_float(dict(row._mapping))
+                
+                # Verificamos si hay registro de asistencia hoy
+                asistencia_hoy = None
+                if trabajador.get('asistencia_id'):
+                    asistencia_hoy = {
+                        'asistencia_id': trabajador.get('asistencia_id'),
+                        'fecha': trabajador.get('fecha'),
+                        'hora_entrada': trabajador.get('hora_entrada'),
+                        'hora_salida': trabajador.get('hora_salida')
+                    }
+                
+                # Limpiamos los campos de asistencia de la respuesta principal
+                for campo in ['asistencia_id', 'fecha', 'hora_entrada', 'hora_salida']:
+                    if campo in trabajador:
+                        del trabajador[campo]
+                
+                # Agregamos el registro de asistencia como un objeto separado
+                trabajador['asistencia_hoy'] = asistencia_hoy
+                trabajadores.append(trabajador)
+                
+            return {'trabajadores': trabajadores}
+        except Exception as e:
+            print(f"Error retrieving workers: {e}")
+            return {'trabajadores': []}
+    
+    def agregar_trabajador(self, data: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Agrega un nuevo trabajador a la base de datos.
+        
+        :param data: Datos del trabajador a agregar
+        :return: Diccionario con el resultado de la operación
+        """
+        query = """
+        INSERT INTO Trabajadores (dni, nombre, cargo, fecha_contratacion, salario, activo)
+        VALUES (:dni, :nombre, :cargo, :fecha_contratacion, :salario, :activo)
+        """
+        
+        try:
+            self.execute_query(query, data)
+            return {'success': True, 'message': 'Trabajador agregado correctamente'}
+        except Exception as e:
+            print(f"Error adding worker: {e}")
+            return {'success': False, 'message': f'Error al agregar trabajador: {str(e)}'}
+    
+    def actualizar_trabajador(self, trabajador_id: int, data: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Actualiza los datos de un trabajador existente.
+        
+        :param trabajador_id: ID del trabajador a actualizar
+        :param data: Nuevos datos del trabajador
+        :return: Diccionario con el resultado de la operación
+        """
+        query = """
+        UPDATE Trabajadores
+        SET dni = :dni, 
+            nombre = :nombre, 
+            cargo = :cargo, 
+            fecha_contratacion = :fecha_contratacion, 
+            salario = :salario, 
+            activo = :activo
+        WHERE trabajador_id = :trabajador_id
+        """
+        
+        data['trabajador_id'] = trabajador_id
+        
+        try:
+            self.execute_query(query, data)
+            return {'success': True, 'message': 'Trabajador actualizado correctamente'}
+        except Exception as e:
+            print(f"Error updating worker: {e}")
+            return {'success': False, 'message': f'Error al actualizar trabajador: {str(e)}'}
+    
+    def eliminar_trabajador(self, trabajador_id: int) -> Dict[str, Any]:
+        """
+        Elimina un trabajador de la base de datos.
+        
+        :param trabajador_id: ID del trabajador a eliminar
+        :return: Diccionario con el resultado de la operación
+        """
+        query = "DELETE FROM Trabajadores WHERE trabajador_id = :trabajador_id"
+        
+        try:
+            self.execute_query(query, {'trabajador_id': trabajador_id})
+            return {'success': True, 'message': 'Trabajador eliminado correctamente'}
+        except Exception as e:
+            print(f"Error deleting worker: {e}")
+            return {'success': False, 'message': f'Error al eliminar trabajador: {str(e)}'}
+    
+    def marcar_entrada(self, data: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Registra la entrada de un trabajador.
+        
+        :param data: Datos de la asistencia (trabajador_id)
+        :return: Diccionario con el resultado de la operación
+        """
+        fecha_actual = datetime.today().strftime('%Y%m%d')
+        hora_actual = datetime.now()
+        
+        # Verificar si ya existe un registro para hoy
+        check_query = """
+        SELECT asistencia_id FROM Asistencia_Trabajadores 
+        WHERE trabajador_id = :trabajador_id AND fecha = :fecha
+        """
+        
+        insert_query = """
+        INSERT INTO Asistencia_Trabajadores (trabajador_id, fecha, hora_entrada)
+        VALUES (:trabajador_id, :fecha, :hora_entrada)
+        """
+        
+        try:
+            # Verificar si ya existe registro
+            result = self.execute_query(check_query, {
+                'trabajador_id': data['trabajador_id'],
+                'fecha': fecha_actual
+            })
+            
+            row = result.fetchone()
+
+            if row:
+                return {'success': False, 'message': 'Ya existe un registro de asistencia para hoy'}
+            
+            # Insertar nuevo registro
+            self.execute_query(insert_query, {
+                'trabajador_id': data['trabajador_id'],
+                'fecha': fecha_actual,
+                'hora_entrada': hora_actual
+            })
+            
+            return {'success': True, 'message': 'Entrada registrada correctamente'}
+        except Exception as e:
+            print(f"Error registering entry: {e}")
+            return {'success': False, 'message': f'Error al registrar entrada: {str(e)}'}
+    
+    def marcar_salida(self, data: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Registra la salida de un trabajador.
+        
+        :param data: Datos de la asistencia (trabajador_id)
+        :return: Diccionario con el resultado de la operación
+        """
+        fecha_actual = datetime.today().strftime('%Y%m%d')
+        hora_actual = datetime.datetime.now().strftime('%H:%M:%S')
+        
+        # Buscar el registro de asistencia de hoy
+        check_query = """
+        SELECT asistencia_id FROM Asistencia_Trabajadores 
+        WHERE trabajador_id = :trabajador_id AND fecha = :fecha AND hora_salida IS NULL
+        """
+        
+        update_query = """
+        UPDATE Asistencia_Trabajadores
+        SET hora_salida = :hora_salida
+        WHERE trabajador_id = :trabajador_id AND fecha = :fecha
+        """
+        
+        try:
+            # Verificar si existe un registro sin hora de salida
+            result = self.execute_query(check_query, {
+                'trabajador_id': data['trabajador_id'],
+                'fecha': fecha_actual
+            })
+            
+            if result.rowcount == 0:
+                return {'success': False, 'message': 'No hay registro de entrada o ya se registró la salida'}
+            
+            # Actualizar registro con hora de salida
+            self.execute_query(update_query, {
+                'trabajador_id': data['trabajador_id'],
+                'fecha': fecha_actual,
+                'hora_salida': hora_actual
+            })
+            
+            return {'success': True, 'message': 'Salida registrada correctamente'}
+        except Exception as e:
+            print(f"Error registering exit: {e}")
+            return {'success': False, 'message': f'Error al registrar salida: {str(e)}'}
+    
+    def get_historial_asistencia(self, trabajador_id: int, fecha_inicio: str, fecha_fin: str) -> Dict[str, Any]:
+        """
+        Obtiene el historial de asistencia de un trabajador en un rango de fechas.
+        
+        :param trabajador_id: ID del trabajador
+        :param fecha_inicio: Fecha de inicio del rango
+        :param fecha_fin: Fecha de fin del rango
+        :return: Lista de registros de asistencia
+        """
+        query = """
+        SELECT asistencia_id, fecha, hora_entrada, hora_salida
+        FROM Asistencia_Trabajadores
+        WHERE trabajador_id = :trabajador_id 
+        AND fecha BETWEEN :fecha_inicio AND :fecha_fin
+        ORDER BY fecha DESC
+        """
+        def convertir_timedelta_a_str(td):
+            return str(td) if isinstance(td, timedelta) else td        
+
+        try:
+            result = self.execute_query(query, {
+                'trabajador_id': trabajador_id,
+                'fecha_inicio': fecha_inicio,
+                'fecha_fin': fecha_fin
+            })
+            
+            asistencias = [
+                {
+                    k: convertir_timedelta_a_str(v) for k, v in row._mapping.items()
+                } for row in result
+            ]
+            return asistencias
+        except Exception as e:
+            print(f"Error getting attendance history: {e}")
+            return []
 
     def get_conversaciones_chatbot(self) -> Dict[str, Any]:
         """

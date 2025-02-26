@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta
 from flask import jsonify, render_template, request, redirect, url_for, abort, session, send_file
 from functools import wraps
 from app import app
@@ -281,6 +282,90 @@ def generar_pdf(numero_comprobante):
         mimetype='application/pdf',
         download_name=f"factura_{numero_comprobante}.pdf"
     )
+
+# Rutas para la gestión de trabajadores
+@app.route('/trabajadores')
+@login_required
+def trabajadores():
+    id_empresa = session.get('id_empresa')
+    trabajadores = DBEmpresa(id_empresa)
+    data = trabajadores.get_trabajadores()
+    return render_template('trabajadores.html', 
+                           username=session['username'], 
+                           data=data,
+                           activate_page='trabajadores')
+
+@app.route('/trabajador/<int:trabajador_id>', methods=['GET'])
+def get_trabajador(trabajador_id):
+    """
+    Obtiene los datos de un trabajador específico.
+    
+    :param trabajador_id: ID del trabajador
+    :return: Datos del trabajador en formato JSON
+    """
+    id_empresa = session.get('id_empresa')
+    db = DBEmpresa(id_empresa)
+    data = db.get_trabajador(trabajador_id)
+    return jsonify(data)
+
+# Rutas API para trabajadores
+@app.route('/trabajador/agregar', methods=['POST'])
+def agregar_trabajador():
+    """API para agregar un nuevo trabajador"""
+    if request.method == 'POST':
+        data = request.get_json()
+        id_empresa = session.get('id_empresa')
+        trabajadores = DBEmpresa(id_empresa)
+        result = trabajadores.agregar_trabajador(data)
+        return jsonify(result)
+
+@app.route('/trabajador/actualizar/<int:trabajador_id>', methods=['PUT'])
+def actualizar_trabajador(trabajador_id):
+    """API para actualizar un trabajador existente"""
+    if request.method == 'PUT':
+        data = request.get_json()
+        id_empresa = session.get('id_empresa')
+        trabajadores = DBEmpresa(id_empresa)
+        result = trabajadores.actualizar_trabajador(trabajador_id, data)
+        return jsonify(result)
+
+@app.route('/trabajador/eliminar/<int:trabajador_id>', methods=['DELETE'])
+def eliminar_trabajador(trabajador_id):
+    """API para eliminar un trabajador"""
+    if request.method == 'DELETE':
+        id_empresa = session.get('id_empresa')
+        trabajadores = DBEmpresa(id_empresa)
+        result = trabajadores.eliminar_trabajador(trabajador_id)
+        return jsonify(result)
+
+# Rutas API para gestión de asistencia
+@app.route('/asistencia/marcar-entrada', methods=['POST'])
+def marcar_entrada():
+    if request.method == 'POST':
+        data = request.get_json()
+        id_empresa = session.get('id_empresa')
+        trabajadores = DBEmpresa(id_empresa)
+        result = trabajadores.marcar_entrada(data)
+        return jsonify(result)
+
+@app.route('/asistencia/marcar-salida', methods=['POST'])
+def marcar_salida():
+    if request.method == 'POST':
+        data = request.get_json()
+        id_empresa = session.get('id_empresa')
+        trabajadores = DBEmpresa(id_empresa)
+        result = trabajadores.marcar_salida(data)
+        return jsonify(result)
+
+@app.route('/asistencia/historial/<int:trabajador_id>')
+def historial_asistencia(trabajador_id):
+    id_empresa = session.get('id_empresa')
+    fecha_inicio = request.args.get('fechaInicio', (datetime.today() - timedelta(days=30)).strftime('%Y-%m-%d'))
+    fecha_fin = request.args.get('fechaFin', datetime.today().strftime('%Y-%m-%d'))
+    
+    trabajadores = DBEmpresa(id_empresa)
+    result = trabajadores.get_historial_asistencia(trabajador_id, fecha_inicio, fecha_fin)
+    return jsonify(result)
 
 @app.route('/chatbot', methods=['GET', 'POST'])
 @login_required

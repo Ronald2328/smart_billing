@@ -309,10 +309,10 @@ function submitComprobante() {
             throw new Error('Error al emitir el comprobante');
         })
         .then(data => {
-            limpiarFormulario(); // Limpiar el formulario después de enviar
+            limpiarFormulario();
         })
         .catch(error => {
-            console.error('Error:', error); // Mostrar el error en la consola para depuración
+            console.error('Error:', error); 
             alert(error.message);
         });
 }
