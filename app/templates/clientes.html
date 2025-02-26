@@ -60,7 +60,7 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>ID</th>
+                    <th>#</th>
                     <th>DNI</th>
                     <th>Nombre</th>
                     <th>Tipo</th>
@@ -71,7 +71,7 @@
             <tbody>
                 {% for cliente in data.clientes %}
                 <tr>
-                    <td>{{ cliente.cliente_id | int }}</td>
+                    <td>{{ loop.index }}</td>
                     <td>
                         {% if cliente.dni %}
                             {{ cliente.dni }}
