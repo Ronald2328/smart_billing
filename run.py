@@ -1,6 +1,8 @@
 from app import app
+from config import Config
 
 if __name__ == '__main__':
-    app.run(debug=True)
-
-# pip freeze > requirements.txt
+    app.run(
+        debug=Config.FLASK_DEBUG,
+        port=Config.APP_PORT
+    )

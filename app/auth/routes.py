@@ -8,7 +8,6 @@ from app.chatbot.chatbot import ChatProcessor
 from app.generar_pdf.generar_pdf import consultar_venta_por_id, generar_factura_pdf
 import json
 
-app.secret_key = 'novadatapiura2025'
 
 def login_required(f):
     @wraps(f)
